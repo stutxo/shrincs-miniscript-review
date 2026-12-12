@@ -1,0 +1,12 @@
+layout     script   cases  canonical   true  false   canonical W       max true W
+composite     211      81         20     36     45   1319..17556      17556
+selector      439      81         20     36     45   1549..17786      17786
+or_b          103       9          4      8      1   659..5888        11667
+layout     modes plans           witness bytes        total   capacity after each
+composite  F     FF--            [1319]                1319   [0]
+composite  F     F-FF -FFF       [1869, 1901]          3770   [1, 0]
+composite  F+L   FF-- L-FF -LLL  [1319, 7098, 17556]  25973   [2, 1, 0]
+selector   F     FF--            [1549]                1549   [0]
+selector   F     F-FF -FFF       [2099, 2131]          4230   [1, 0]
+selector   F+L   FF-- L-FF -LLL  [1549, 7328, 17786]  26663   [2, 1, 0]
+Hashcover verified 80 true and 91 false cases plus 12 scheduled spends.

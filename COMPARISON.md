@@ -116,6 +116,8 @@ For a 2-of-3 with (F,L) budgets `(4,0), (1,1), (1,1)`, four fresh rounds are pos
 
 These counts answer a different question from revising an already signed spend. A key with zero new slots may still have a usable cached response. Two sibling leaves can each have positive capacity in isolation and share the same scarce signer. Do not sum their capacities. For time-varying eligibility or changing fee limits use [the scheduling models](ANALYSIS.md) and [the early-L example](REVIEW.md#one-correction-to-the-planning-model).
 
+The [nested extension](COMPOSITION.md) applies this rule at each threshold over independent child policies. An AND can require two signatures for one vote. Grouping them correctly changes which first spend preserves a future quorum.
+
 ## Safety boundaries
 
 - A composite verifier authorizes either mode. Security depends on both and on correct F state management. A separate recovery custodian needs independently controlled material. A length restriction on a shared seed does not separate people.

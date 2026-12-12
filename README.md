@@ -22,6 +22,12 @@ In a 2-of-3 with independent primary and recovery keys, **the cheapest layout de
 
 The [seven-tree experiment](results/path-spends.txt) also measures how much signing capacity it would take to prepare every alternative of the same transaction. In that stress test, raising the peak overhead budget from 246 to 247 bytes reduces the minimum F allowance from three uses per owner to two. A normal spend needs only the selected two votes.
 
+## [How many spends can a nested policy support?](COMPOSITION.md)
+
+Suppose a wallet needs two votes from Alice, Bob and a joint Carol-and-Dave vote. Give Alice and Bob one F use each, Carol and Dave two each, and everyone zero L uses. **The shortest first witness strands the remaining signers.** Paying 550 more bytes on the first spend preserves a second quorum. The [nested example](IMPLEMENTATION.md#analyze-a-nested-policy) computes the schedule and counts how many canonical choices remain after a particular signature.
+
+With both modes available, one composite key per signer and separate primary and recovery keys selected inside the same leaf give 20 canonical patterns each. The selectors add 230 bytes per witness in this example. [Hashcover accepts 36 patterns per layout](results/nested.txt). The extra 16 contain a signature that the wallet can omit.
+
 ## Try the planner
 
 From this repository, run the [2-of-3 example](examples/mixed.json) with Python 3.10 or newer. No dependencies, private keys or node are needed.
@@ -30,6 +36,7 @@ From this repository, run the [2-of-3 example](examples/mixed.json) with Python 
 python3 -m reference examples/mixed.json
 python3 -m checks.fresh_spends
 python3 -m checks.paths
+python3 -m checks.nested
 python3 -m unittest discover -s tests
 ```
 
@@ -83,6 +90,7 @@ The [full reproduction instructions](REPRODUCE.md) cover the pinned C++ build, r
 | Do the full-key scripts execute as predicted? | [84 original cases](results/verification.txt) and [130 additional cases](results/recheck.txt) with 53 acceptances and 161 rejections overall |
 | Which inputs can I give my own planner? | [12 portable scenarios](vectors/plans.json) with expected results, including stale signatures and fee limits |
 | How many repeated quorums are feasible? | [Lean proof](checks/Capacity.lean) for fixed eligibility and [exhaustive checks](checks/planning.py) |
+| What changes when a vote needs multiple signatures? | [Recursive rules](COMPOSITION.md), [7,329 budget comparisons](tests/test_composition.py) and [nested witness checks](checks/nested.py) |
 | What if different inputs permit different signers or modes? | [Flow model and enumeration](checks/batch.py) with [proof and limitations](ANALYSIS.md#a-how-many-fresh-requests-can-finish) |
 | What does a competing key layout cost? | [Tree search](checks/layout.py) and [original hand translations](docs/first-pass.md) |
 
