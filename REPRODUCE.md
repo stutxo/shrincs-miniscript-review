@@ -2,7 +2,7 @@
 
 The [supplementary review](REVIEW.md#reproduce-the-review) adds independent layout and cap checks, an alternate test signer, a new six-key policy and an optional regtest run. The original checks below still run without starting a node.
 
-The [recorded output](results/verification.txt) was generated on Linux x86-64 with Python 3.13.15, GCC 15.3, CMake 4.4.3, Ninja 1.13.2 and Lean 4.36.0. All test signing material is derived from public labels. These fixtures keep disposable counters in memory and must never hold funds.
+The [recorded output](results/verification.txt) was generated on Linux x86-64 with Python 3.13.15, GCC 15.3, CMake 4.4.3, Ninja 1.13.2 and Lean 4.36.0. All test signing material is disposable. The original fixtures use public labels and in-memory counters. The fresh-spend experiment creates new test keys and a temporary SQLite ledger on each run. Never fund the examples.
 
 ## Standalone checks
 
@@ -10,6 +10,7 @@ From the repository root, run `./reproduce.sh` with Bash, Python 3.10 or newer a
 
 ```sh
 python3 -B -m unittest discover -s tests
+python3 -B -m checks.fresh_spends
 python3 -B -m reference.vectors
 python3 -B checks/check.py
 python3 -B checks/planning.py
@@ -23,6 +24,22 @@ lean checks/Capacity.lean
 - [batch.py](checks/batch.py) independently evaluates a cut expression, solves a flow network, and enumerates assignments. For two owners and two requests it exhausts every pair of thresholds, every eligibility matrix and every component budget in 0 to 2. The larger examples use a fixed random seed.
 - [layout.py](checks/layout.py) optimizes each objective separately and verifies the affine formulas in [the analysis](ANALYSIS.md) using exact rational comparisons. It prints one optimum per objective. Tied layouts may differ in depth and number of leaves.
 - [Capacity.lean](checks/Capacity.lean) proves `exact_capacity` and `exact_mixed`. It prints their axiom dependencies. The proof covers the homogeneous quota model. The batch extension has a separate flow argument and executable cross-checks.
+
+## Fresh spends and signer simulation
+
+Run `python3 -B -m checks.fresh_spends` for a quick offline [comparison](COMPARISON.md). It uses placeholders to check decision logic, counters and lengths. The tests need the standard Python `sqlite3` module and a writable temporary directory. The test suite also uses local child processes.
+
+The [full run](#interpreter-and-callback-checks) automatically repeats this experiment with real signatures and compares its output to [the recorded transcript](results/fresh-spends.txt). To run it separately, set `run` to the completed build directory printed by `./reproduce.sh --full`.
+
+```sh
+python3 -B -m checks.fresh_spends "$run"
+```
+
+The [experiment](checks/fresh_spends.py) uses fresh UXMSS(3) test keys and synthetic one-input transactions. It starts from expressions and signer budgets with no stored transaction fixtures. The [builder](reference/spend.py) computes the P2MR commitment, signing message and serialized witness. The pinned Python test framework independently checks the digest, serialization and vsize. The C++ adapter checks the script, signatures and measured witness size. Each completed order is repeated to check exact byte reuse and unchanged reservation counts.
+
+The 20 witnesses comprise 15 across four FF-to-FL layouts and two Alice budgets, one L sibling chosen first, two 2-of-3 witnesses and two single-owner ALL spends. The missing sixteenth layout witness is intentional. When Alice has only one authorized F, the changed leaf has no eligible Alice signature. The reproducible results are decisions, lengths and counts. Keys and signature bytes vary across runs.
+
+The [process tests](tests/test_simulator.py) use placeholders. They exercise two processes competing for the last slot, exit after reservation, lost delivery, partial completion, stale quotes and unavailable F state. No daemon, wallet or network connection is required. For the separate regtest evidence see [the review](REVIEW.md#reproduce-the-review).
 
 ## Interpreter and callback checks
 

@@ -1,0 +1,11 @@
+layout      FF bytes  FL bytes  A.F left  FL with one initial A.F
+composite       1206      6435         3  6435
+selector        1263      6492         3  6492
+paired          1273      6503         3  6503
+siblings        1244      6491         2  unavailable
+siblings    FL chosen first 6475, after FF 6491
+2-of-3      cap 1258 unavailable, cap 1259 FF-, then FL- 6488 with A cached
+2-of-3 fresh rounds with budgets (4,0) (1,1) (1,1)    either 4, F only 2, L only 1
+one F, one L  ALL 606, 5835, then unavailable
+20 new witnesses matched their plans and retried without additional uses.
+Hashcover verified all 20 spends and matched every digest.

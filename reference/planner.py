@@ -102,6 +102,23 @@ def witness(leaf, choices, control):
     return size, lengths, [c.label if c else None for c in args]
 
 
+def relative_lock(version, sequence):
+    """Return the transaction's relative lock separately from any conditional CSV."""
+    uint(version, 0xFFFFFFFF)
+    uint(sequence, 0xFFFFFFFF)
+    if version < 2 or sequence & (1 << 31):
+        return None
+    units = sequence & 0xFFFF
+    return {"seconds": units * 512} if sequence & (1 << 22) else {"blocks": units}
+
+
+def eligible(slot, blocks):
+    if slot.f_key:
+        yield slot.f_key, "F"
+    if slot.l_key and blocks >= slot.delay:
+        yield slot.l_key, "L"
+
+
 def plan(request: dict) -> dict:
     """Minimize this input's witness bytes, then fresh uses, then slot index."""
     fields(request, {"expression", "keys", "context", "offers"}, {"max_witness_bytes"})
@@ -111,29 +128,18 @@ def plan(request: dict) -> dict:
     message = digest(context["digest"])
     suffix = uint(context["hash_type"], 1)
     control = 1 + 32 * uint(context["depth"], 128)
-    version = uint(context["version"], 0xFFFFFFFF)
-    sequence = uint(context["sequence"], 0xFFFFFFFF)
+    relative = relative_lock(context["version"], context["sequence"])
     limit = uint(request.get("max_witness_bytes", 0xFFFFFFFF), 0xFFFFFFFF)
     names = {k for x in leaf.slots for k in (x.f_key, x.l_key) if k}
     offers = read_offers(request["offers"], names, message, suffix)
 
-    relative = None
-    blocks = 0
-    if version >= 2 and not sequence & (1 << 31):
-        units = sequence & 0xFFFF
-        if sequence & (1 << 22):
-            relative = {"seconds": units * 512}
-        else:
-            blocks = units
-            relative = {"blocks": blocks}
+    blocks = (relative or {}).get("blocks", 0)
 
     ready = []
     possible = []
     for slot in leaf.slots:
         qualified, encodings = [], []
-        for key, mode in ((slot.f_key, "F"), (slot.l_key, "L")):
-            if not key or (mode == "L" and blocks < slot.delay):
-                continue
+        for key, mode in eligible(slot, blocks):
             qualified.extend(c for c in offers.get((key, mode), []) if c.length <= slot.cap)
             sizes = [n + suffix for n in SIZES[mode] if n + suffix <= slot.cap]
             if sizes:

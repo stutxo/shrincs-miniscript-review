@@ -91,11 +91,50 @@ For this restricted grammar, start from the all-empty argument cost and pick the
 
 This argument uses independent owners and a single fixed leaf. For multiple inputs or future requests retain alternatives with their entire usage vectors. The [two-request counterexample](DESIGN.md#why-cheapest-first-can-fail), [flow model](checks/batch.py) and [changing caps](REVIEW.md#one-correction-to-the-planning-model) show where local minimization stops working.
 
-## Before connecting a signer
+## Calculate capacity before requesting a quote
+
+The [fixed-leaf calculator](reference/capacity.py) accepts a budget snapshot keyed by the 48 public bytes. An F run is a pair of raw signature length and remaining count, in issuance order. The caller trims the profile to the authorized remaining prefix. Pass an empty tuple if F is unavailable. Set the L count to zero unless L is eligible and budgeted. The answer concerns new messages with identical eligibility. Read [the assumptions and proof](COMPARISON.md#how-many-new-messages-can-finish) before combining policies.
+
+```python
+import json
+from pathlib import Path
+from reference.capacity import Budget, analyze
+
+example = json.loads(Path("examples/mixed.json").read_text())
+keys = example["keys"]
+pub = {k: bytes.fromhex(v["hex"]) for k, v in keys.items()}
+# Reuse the example's keys with a different, hypothetical budget.
+remaining = {
+    pub["A"]: Budget(((548, 1), (564, 1), (580, 2))),
+    pub["B"]: Budget(((548, 1),), 1),
+    pub["C"]: Budget(((548, 1),), 1),
+}
+result = analyze(example["expression"], keys, remaining)
+assert (result["max_fresh"], result["only_f"], result["only_l"]) == (4, 2, 1)
+```
+
+## Test issuance separately
+
+The [synthetic builder](reference/spend.py) computes the digest and calls the same planner used by the JSON example. `preview` takes explicitly permitted key and mode pairs and returns a report plus an immutable order, or no order on failure. Passing that order to `complete` simulates explicit approval inside a trusted test process. The order is not an authenticated wallet message. The experiment assembles witness arguments in reverse execution order and checks the input size against the plan. See [the test harness](checks/fresh_spends.py) and [run instructions](REPRODUCE.md#fresh-spends-and-signer-simulation).
+
+The [SQLite simulator](reference/simulator.py) indexes a pool by public bytes and mode. A receipt also includes the digest and hash type. It accepts only the UXMSS(3) schedule, with optional smaller quotas. A fresh quote has an opaque token. A verified cache hit does not. The following behavior is tested.
+
+| Event | Result |
+|---|---|
+| Candidate comparison or failed witness limit | No reservation |
+| Stale token, even with the same length | Replan unless a verified response already exists for the exact request |
+| Successful reservation | Advance the counter, rotate the token and commit a pending receipt before signing |
+| Crash or invalid reply after reservation | Leave the use consumed and the exact request pending. This simulator has no pending-request recovery protocol |
+| Delivery lost after recording a verified response | Return identical bytes without a new use |
+| A later participant becomes unavailable | Preserve earlier receipts, replan the remaining work and account for every committed use |
+
+Two local processes can share the ledger. The snapshot and preflight across multiple signers are not atomic. Deactivating F models a known loss of trustworthy state. The simulator cannot detect a malicious rollback of the database.
+
+## Before connecting a wallet signer
 
 Recompute and authorize the exact message, modes and fee ceiling. Revalidate opaque quote tokens at the signer under exclusive access. Commit the F state advance durably before signing. Treat uncertain outcomes as consumed. Require explicit approval for an intentional partial PSBT contribution, and never request signatures for branches just to compare costs. Check returned modes, lengths and signatures against the plan. A different leaf or sequence can invalidate existing responses. A changed fee can do the same. Replan without refunding earlier slots.
 
-Test concurrent quotes for the last slot, retry after a lost response, crash after durable advance, restore without a trusted counter, stale cache entries and both sides of each cap. The [callback evidence](SIGNING.md) motivates these tests. The prototype does not implement a wallet, persistent state, distributed reservations, PSBT encoding, relay policy or an independent cryptographic verifier.
+Repeat [the simulation tests](tests/test_simulator.py) on the actual signer and storage stack. The [callback evidence](SIGNING.md) motivates these tests. The prototype leaves wallet integration, rollback-resistant storage, distributed reservations, PSBT encoding, relay policy and independent cryptographic assurance open.
 
 [shr]: https://github.com/SHRINCS/bips/blob/7bfbd444c4dd8b3899413509b4c0fec5a5c3a1de/bip-XXXX.md
 [ops]: https://github.com/bitcoin-hashcover/bips/blob/a38ff544a5ccfe96fea45fcbaf6b53d0b0e5ddbd/bip-checkshrincs.md#specification

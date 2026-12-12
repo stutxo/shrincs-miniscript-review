@@ -1,6 +1,6 @@
 # SHRINCS Miniscript review
 
-How should a Bitcoin wallet choose a witness when signing can spend a finite resource?
+Should Miniscript represent SHRINCS as one key or two? What happens to witness size and signing capacity if a co-signer changes paths?
 
 **Recommendation** · Keep one 48-byte SHRINCS key per authority when either signing mode grants the same vote. Track the two modes separately during planning. Use a Script guard when a mode has a different spending condition, and independent keys when different people should control recovery.
 
@@ -8,18 +8,27 @@ How should a Bitcoin wallet choose a witness when signing can spend a finite res
 
 > **Research only.** The opcode and P2MR rules used here are drafts. The Miniscript extensions are proposed syntax. All signing fixtures are public test data. Do not fund these examples.
 
+## [Start with the key and path comparison](COMPARISON.md)
+
+The stateful (F) and stateless (L) modes of one key are alternatives. Only **one signature** goes into the witness per vote. The other public root costs 16 bytes. Separating the modes into two hypothetical 32-byte key leaves saves those 16 bytes but adds a 32-byte proof.
+
+**The important distinction is whether an existing signature survives a change of plan.** In the [two-signer experiment](COMPARISON.md#can-bob-switch-after-alice-signs), Bob switches from F to L after Alice signs. In one leaf Alice's signature still works, even with independent keys for Bob's two modes. Switching leaves requires another Alice signature. With her final authorized F already spent, the sibling path becomes unavailable.
+
+The [capacity calculation](COMPARISON.md#the-proposed-capacity-property) tracks the usable F prefix and L budget per vote and computes how many new messages a quorum can still sign. A verified cached signature can finish the same message even at zero remaining capacity.
+
 ## Try the planner
 
 From this repository, run the [2-of-3 example](examples/mixed.json) with Python 3.10 or newer. No dependencies, private keys or node are needed.
 
 ```sh
 python3 -m reference examples/mixed.json
+python3 -m checks.fresh_spends
 python3 -m unittest discover -s tests
 ```
 
 Alice offers one stateful signature (F), Bob offers a stateless signature (L), and Carol has no available slot. The planner returns `FL-` and a **6,488-byte** witness. Change Carol's `remaining` to 1 for a 1,259-byte `F-F` plan. Neither query signs or spends a slot.
 
-The [compiler](reference/script.py) and [planner](reference/planner.py) cover a restricted set of single-leaf expressions. The offline tests check 16 leaf encodings, 214 transaction digests and 53 successful witness templates. [Replay all 214 cases](vectors/README.md#replay-with-the-draft-interpreter) for actual signature and script verification. The [node tests](REVIEW.md#block-acceptance-and-relay) found that nine example spends passed in Hashcover regtest blocks and failed mempool policy.
+The [compiler](reference/script.py) and [planner](reference/planner.py) cover a restricted set of single-leaf expressions. The offline comparison uses placeholder bytes and a temporary SQLite database. The [full run](REPRODUCE.md#fresh-spends-and-signer-simulation) builds 20 new witnesses with real test signatures and also replays the 214 stored transactions. The [node tests](REVIEW.md#block-acceptance-and-relay) found that nine example spends passed in Hashcover regtest blocks and failed mempool policy.
 
 ## Why planning matters
 
@@ -63,6 +72,7 @@ The [full reproduction instructions](REPRODUCE.md) cover the pinned C++ build, r
 | Question | Evidence |
 |---|---|
 | Which signing requests survive witness selection? | [Eight branch and threshold cases](results/branches.txt) and [callback harness](checks/branches.cpp) |
+| What happens when an approved path changes? | [20 new witnesses](results/fresh-spends.txt) and [signer simulation](tests/test_simulator.py) |
 | Do the full-key scripts execute as predicted? | [84 original cases](results/verification.txt) and [130 additional cases](results/recheck.txt) with 53 acceptances and 161 rejections overall |
 | Which inputs can I give my own planner? | [12 portable scenarios](vectors/plans.json) with expected results, including stale signatures and fee limits |
 | How many repeated quorums are feasible? | [Lean proof](checks/Capacity.lean) for fixed eligibility and [exhaustive checks](checks/planning.py) |

@@ -61,7 +61,7 @@ Under the [state management guide](https://github.com/SHRINCS/bips/blob/7bfbd444
 
 ## Tests for a future signer
 
-These are proposed acceptance criteria for wallet integration. They go beyond the measurements above.
+These are proposed acceptance criteria for wallet integration. They go beyond the measurements above. The [test signer simulation](IMPLEMENTATION.md#test-issuance-separately) now exercises selection, retries, interrupted signing and changes between participants. It uses a separate synthetic builder. The actual P2MR wallet and PSBT work remains open.
 
 1. Quoting candidates, estimating fees and abandoning an unsatisfiable search consume zero slots.
 2. If only A is eligible in the timed example, a request for the immediate spend leaves B's counter unchanged.
