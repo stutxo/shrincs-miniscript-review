@@ -60,6 +60,8 @@ A single hypothetical component with no fallback would save 16 bytes. Restoring 
 
 Thresholds can change the ranking. A 2-of-3 `multi_a` with three composite keys costs 1,259 / 6,488 / 11,717 bytes for FF / FL / LL. Three full-key selectors cost 1,436 / 6,665 / 11,894. The [layout search](ANALYSIS.md#b-what-does-exposing-the-modes-cost) includes tree shapes where hypothetical component leaves win. Six ungrouped credentials would change the policy by allowing one owner to supply two votes.
 
+The [threshold follow-up](PATHS.md) measures what it costs to preserve a choice of modes or partners after the first signature. It also compares how many distinct signatures a wallet would need to prepare alternative witnesses of the same transaction.
+
 ## Can Bob switch after Alice signs?
 
 Consider `and_v(v:pk(shr(A)),X_B)`. Alice authorizes F only for this experiment. Bob first chooses F, then asks to replace it with L. The transaction and spent output stay fixed within each trial. Only the witness changes. Nobody broadcasts either version.

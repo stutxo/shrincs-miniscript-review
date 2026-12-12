@@ -11,6 +11,8 @@ From the repository root, run `./reproduce.sh` with Bash, Python 3.10 or newer a
 ```sh
 python3 -B -m unittest discover -s tests
 python3 -B -m checks.fresh_spends
+python3 -B -m checks.paths
+python3 -B -m checks.path_spends
 python3 -B -m reference.vectors
 python3 -B checks/check.py
 python3 -B checks/planning.py
@@ -40,6 +42,18 @@ The [experiment](checks/fresh_spends.py) uses fresh UXMSS(3) test keys and synth
 The 20 witnesses comprise 15 across four FF-to-FL layouts and two Alice budgets, one L sibling chosen first, two 2-of-3 witnesses and two single-owner ALL spends. The missing sixteenth layout witness is intentional. When Alice has only one authorized F, the changed leaf has no eligible Alice signature. The reproducible results are decisions, lengths and counts. Keys and signature bytes vary across runs.
 
 The [process tests](tests/test_simulator.py) use placeholders. They exercise two processes competing for the last slot, exit after reservation, lost delivery, partial completion, stale quotes and unavailable F state. No daemon, wallet or network connection is required. For the separate regtest evidence see [the review](REVIEW.md#reproduce-the-review).
+
+## Threshold paths
+
+`python3 -B -m checks.paths` computes [the 12 exact layout bounds and two additional budget examples](results/paths.txt). The unit suite checks the [lower bounds](docs/path-proofs.md) independently and exercises the seven trees with placeholders. To check the actual signatures, set `run` to the completed full build directory.
+
+```sh
+python3 -B -m checks.path_spends "$run"
+```
+
+The [runner](checks/path_spends.py) builds each tree with fresh disposable test keys. It constructs every supported pair and mode combination on every included leaf. Within a tree, all alternatives use one spent output, one unsigned transaction and one ledger. Repeated requests for the exact key, mode and digest return the same signature. The runner checks actual serialized overhead, retries and pool counts. It also submits a deliberately stale co-signer signature after changing the pair leaf.
+
+The full reproduction compares the [recorded results](results/path-spends.txt) automatically. The 88 accepted witnesses count six trees with 12 alternatives each and one Alice-first tree with 16, including four Bob-and-Carol patterns on both leaves. The 32-byte designs are size models only.
 
 ## Interpreter and callback checks
 

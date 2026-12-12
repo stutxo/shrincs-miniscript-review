@@ -1,0 +1,15 @@
+catalog     guarantee   peak bytes   one attaining tree (leaf@depth)
+composite   fresh             157   HHH@0
+composite   partner           157   HHH@0
+composite   alice             157   HHH@0
+composite   any               157   HHH@0
+separate    fresh             246   -LL@3 L-L@3 LF-@3 LL-@3 -FF@4 -FL@4 -LF@4 F-F@4 F-L@4 FF-@4 FL-@4 L-F@4
+separate    partner           282   -DD@1 D-D@2 DD-@2
+separate    alice             317   FDD@1 LDD@1
+separate    any               334   DDD@0
+model32     fresh             173   FFF@2 FLL@2 LFL@2 LLF@2
+model32     partner           220   -DD@1 D-D@2 DD-@2
+model32     alice             229   FDD@1 LDD@1
+model32     any               239   DDD@0
+separate    three-F           246   FFF@2 -LL@3 L-L@3 LL-@3 -FL@4 -LF@4 F-L@4 FL-@4 L-F@4 LF-@4
+separate    two-F             247   FFF@2 FLL@2 LFL@2 LLF@2

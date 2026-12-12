@@ -16,6 +16,12 @@ The stateful (F) and stateless (L) modes of one key are alternatives. Only **one
 
 The [capacity calculation](COMPARISON.md#the-proposed-capacity-property) tracks the usable F prefix and L budget per vote and computes how many new messages a quorum can still sign. A verified cached signature can finish the same message even at zero remaining capacity.
 
+## [What can change after the first signature?](PATHS.md)
+
+In a 2-of-3 with independent primary and recovery keys, **the cheapest layout depends on what the first signer already knows**. If the pair is fixed, three pair leaves save 52 to 84 witness bytes over one six-key threshold leaf. If anyone may sign first and either partner must still be able to finish in either mode, the single threshold leaf wins in the tested catalog.
+
+The [seven-tree experiment](results/path-spends.txt) also measures how much signing capacity it would take to prepare every alternative of the same transaction. In that stress test, raising the peak overhead budget from 246 to 247 bytes reduces the minimum F allowance from three uses per owner to two. A normal spend needs only the selected two votes.
+
 ## Try the planner
 
 From this repository, run the [2-of-3 example](examples/mixed.json) with Python 3.10 or newer. No dependencies, private keys or node are needed.
@@ -23,12 +29,13 @@ From this repository, run the [2-of-3 example](examples/mixed.json) with Python 
 ```sh
 python3 -m reference examples/mixed.json
 python3 -m checks.fresh_spends
+python3 -m checks.paths
 python3 -m unittest discover -s tests
 ```
 
 Alice offers one stateful signature (F), Bob offers a stateless signature (L), and Carol has no available slot. The planner returns `FL-` and a **6,488-byte** witness. Change Carol's `remaining` to 1 for a 1,259-byte `F-F` plan. Neither query signs or spends a slot.
 
-The [compiler](reference/script.py) and [planner](reference/planner.py) cover a restricted set of single-leaf expressions. The offline comparison uses placeholder bytes and a temporary SQLite database. The [full run](REPRODUCE.md#fresh-spends-and-signer-simulation) builds 20 new witnesses with real test signatures and also replays the 214 stored transactions. The [node tests](REVIEW.md#block-acceptance-and-relay) found that nine example spends passed in Hashcover regtest blocks and failed mempool policy.
+The [compiler](reference/script.py) and [planner](reference/planner.py) cover a restricted set of single-leaf expressions. The offline comparisons use placeholders and temporary SQLite databases. The [full run](REPRODUCE.md#interpreter-and-callback-checks) replays 214 stored transactions, constructs 20 witnesses for the [key comparison](COMPARISON.md) and checks [88 threshold witnesses and a deliberately stale response](PATHS.md). The [node tests](REVIEW.md#block-acceptance-and-relay) found that nine example spends passed in Hashcover regtest blocks and failed mempool policy.
 
 ## Why planning matters
 

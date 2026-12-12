@@ -48,12 +48,12 @@ For these terminals propose **B** with `o n d u` and `s e` under the [Miniscript
 
 | Other supported shapes | Type and compilation rule | Canonical arguments, bottom to top |
 |---|---|---|
-| `v:pk(K)` within `and_v` | V, emit `P V` | One signature, no dissatisfaction |
+| `v:T` within `and_v`, where T is `pk`, `pk_f`, `pk_l` or `pk_by_mode` | V, retain the guard or selector and replace the final C with V | One signature, no dissatisfaction |
 | `Y = or_d(pk_f(K),pk_l(R))` | Bdu, emit F child, `IFDUP NOTIF`, L child, `ENDIF` | F uses `[F]`, L uses `[L,ε]`, false uses `[ε,ε]` |
 | `multi_a(k,K1,…,Kn)` | Bdu, `P1 C P2 A+ … Pn A+ <k> NUMEQUAL` | Reverse key order, exactly k signatures and ε elsewhere |
 | `thresh(k,X1,s:X2,…,s:Xn)` | Bdu, `s:` uses `SWAP` on a Bo child | Reverse child order, exactly k satisfied children |
 | `thresh(k,Y1,a:Y2,…,a:Yn)` | Bdu, `a:` uses `TOALTSTACK … FROMALTSTACK` | Reverse the groups, preserve order inside each Y |
-| `and_v(v:pk(K),Z)` | Concatenate the V child and Z, which is X, Y or `older(t)` | Arguments of Z followed by K's signature. `older` needs none and emits `<t> CSV` |
+| `and_v(v:T,Z)` | Concatenate the V child and Z, which is X, Y or `older(t)` | Arguments of Z followed by T's signature. `older` needs none and emits `<t> CSV` |
 
 For `thresh` the first child must be Bdu and later children Wdu. Append `ADD` after every later wrapped child, then `<k> EQUAL`. The variable argument count of Y rules out `s:`. The reference restricts thresholds to one family at a time. Require `1 ≤ k ≤ n`. It limits `multi_a` to 999 keys and conservatively reserves three transient stack positions beyond the maximum argument count for `thresh`. These subset restrictions leave general descriptor parsing, reverse parsing, type inference and arbitrary recursion open.
 
@@ -90,6 +90,37 @@ An empty item costs one byte. A nonempty item here costs its length plus three. 
 For this restricted grammar, start from the all-empty argument cost and pick the cheapest permitted option per owner. Replacing ε costs `length + 2` extra. For a paired F subtract one more byte because it also removes the second ε. Select the k smallest increments, breaking ties by fewer fresh uses then earlier slot. A paired F always costs less than a paired L and can only reduce the count prefix. Thus a count boundary cannot reverse their order. Taking the largest increments instead gives the upper encoding bound. The all-empty baseline is accounting only, including on paths where a signature is mandatory.
 
 This argument uses independent owners and a single fixed leaf. For multiple inputs or future requests retain alternatives with their entire usage vectors. The [two-request counterexample](DESIGN.md#why-cheapest-first-can-fail), [flow model](checks/batch.py) and [changing caps](REVIEW.md#one-correction-to-the-planning-model) show where local minimization stops working.
+
+## Check a proposed leaf before anyone signs
+
+Use the [2-of-3 path model](PATHS.md) to filter a known tree by a group of alternatives. The first signer here is Alice in mode F. The pair tree lets Bob choose F or L. Keeping Carol available as well requires a different layout.
+
+```python
+from checks.paths import common_leaves
+
+pair_tree = ("-DD", ("DD-", "D-D"))
+alice_first = ("FDD", "LDD")
+bob = ["FF-", "FL-"]
+either = bob + ["F-F", "F-L"]
+assert common_leaves("separate", pair_tree, bob) == [(282, "DD-", 2)]
+assert common_leaves("separate", pair_tree, either) == []
+assert common_leaves("separate", alice_first, either) == [(315, "FDD", 1)]
+```
+
+Results are sorted by structural overhead, leaf name and depth. This is a static filter for the [specified catalogs](docs/path-proofs.md#script-catalogs). Before issuing anything, plan each required continuation against actual public keys, the same transaction and leaf, and the relevant signer quotes. Check that the first response is reusable and every permitted witness fits its limit.
+
+To count fresh requests across **explicitly requested alternatives**, keep the set of commitments per pool until the plan is settled. The following example assigns two witnesses to one leaf and a third to another. Alice needs two F issuances across the three alternatives.
+
+```python
+from checks.paths import response_sets
+
+assigned = [("DD-", "FF-"), ("DD-", "FL-"), ("D-D", "F-F")]
+needed = response_sets("separate", assigned)
+assert needed["A", "F"] == {"DD-", "D-D"}
+assert sum(map(len, needed.values())) == 5
+```
+
+This model assumes fixed keys per shape, a single fixed transaction and no prior cache. In a wallet, resolve labels to actual signing material, substitute exact signing digests and hash types for the shape names, and remove verified cache hits. Union the response identities before counting. Different leaf assignments may use different pools, so keep each feasible assignment intact. A hypothetical alternative is never permission to issue.
 
 ## Calculate capacity before requesting a quote
 
