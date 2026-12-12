@@ -95,6 +95,8 @@ A single initial intersection of known-batch answers is insufficient for longer 
 
 ## Limits
 
+The [recovery experiment](RECOVERY.md) relaxes the retention assumption for one observation. It checks a transaction revision and a reservation that produced no recorded response.
+
 - All cases are supplied explicitly. Only the next observation becomes known. Futures are alternatives, never invitations to sign every branch.
 - Each stage represents a distinct fresh message with fixed signed fields, apart from selecting its leaf. The test holds the tree and transaction fixed within a stage. In a real signing flow verify the [actual digest and key version][ops] before reusing any response.
 - The model requires every early signature to be retained. It excludes abandoned partial signatures, changes to the current transaction, competing reservations and unlisted changes to signer availability. Replan from the actual ledger if a premise changes. [Persist state before issuing F][state].

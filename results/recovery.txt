@@ -1,0 +1,38 @@
+Minimum F stocks in ABC order and worst total input witness bytes.
+Each owner starts with at least one F. One L across both spends. Cap 7000 each.
+Goals are cumulative. ABC permits any designated first F signer.
+layout       goal       starter   stock=bytes
+threshold    retained   A         111=7747
+threshold    retained   ABC       111=7747
+threshold    revision   A         122=7763 211=7763
+threshold    revision   ABC       122=7763 212=7763 221=7763
+threshold    all        A         122=7763 212=7763 221=7763
+threshold    all        ABC       122=7763 212=7763 221=7763
+pairs        retained   A         112=7785 121=7737 211=7737
+pairs        retained   ABC       112=7785 121=7785 211=7785
+pairs        revision   A         122=7785 211=7753
+pairs        revision   ABC       122=7785 212=7785 221=7785
+pairs        all        A         122=7785 211=7785
+pairs        all        ABC       122=7785 212=7785 221=7785
+selectors    retained   A         111=8101
+selectors    retained   ABC       111=8101
+selectors    revision   A         122=8117 211=8117
+selectors    revision   ABC       122=8117 212=8117 221=8117
+selectors    all        A         122=8117 212=8117 221=8117
+selectors    all        ABC       122=8117 212=8117 221=8117
+split-pairs  retained   A         112=8013 121=7965 211=7965
+split-pairs  retained   ABC       112=8013 121=8013 211=8013
+split-pairs  revision   A         122=8013 211=7981
+split-pairs  revision   ABC       122=8013 212=8013 221=8013
+split-pairs  all        A         122=8013 211=8013
+split-pairs  all        ABC       122=8013 212=8013 221=8013
+Minimum total F stock for a revision or interruption at either of two early calls.
+The order is designated before leaf selection. AB means A.F then B.F.
+threshold    AB        221=7779
+threshold    any       222=7779
+pairs        AB        221=7769
+pairs        any       222=7801
+selectors    AB        221=8133
+selectors    any       222=8133
+split-pairs  AB        221=7997
+split-pairs  any       222=8029

@@ -68,5 +68,6 @@ These are proposed acceptance criteria for wallet integration. They go beyond th
 3. An explicitly selected two-vote plan issues at most two new signatures. A cache hit for the exact request consumes no new slot.
 4. A signer invited to contribute one authorized partial signature can do so without a complete quorum.
 5. If the state, mode or fee estimate changes before issuance, the signer and planner recheck the approved request. Previously consumed slots stay consumed.
+6. Distinguish a retrievable response from an unresolved reservation. Recheck which messages the signer will accept and which earlier responses must survive. The [recovery tests](RECOVERY.md) exercise a one-satoshi output revision and an interruption on the first or second request.
 
 This is a wallet integration question. Relevant discussions include [Hashcover on Delving Bitcoin](https://delvingbitcoin.org/t/hashcover-safeguard-ecc-break-with-mimimal-change/3559) and the [SHRINCS wallet state guide](https://github.com/SHRINCS/shrincs-bip/blob/main/docs/state.md). The [design note](DESIGN.md) covers mode guards, distinct recovery keys, partial commitments and planning across inputs.

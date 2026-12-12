@@ -120,6 +120,8 @@ The [nested extension](COMPOSITION.md) applies this rule at each threshold over 
 
 The [timing comparison](UNCERTAINTY.md) keeps the same starting counters and changes when the wallet learns who can sign the next message. With just one L authorized across two spends, the signed leaf can determine whether any safe first response exists.
 
+The [recovery comparison](RECOVERY.md) measures the extra F capacity needed when the current message changes or one reservation remains unresolved. The tested composite and separate-key designs have the same minimum reserves for a given layout, with different witness sizes.
+
 ## Safety boundaries
 
 - A composite verifier authorizes either mode. Security depends on both and on correct F state management. A separate recovery custodian needs independently controlled material. A length restriction on a shared seed does not separate people.

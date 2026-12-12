@@ -18,6 +18,8 @@ python3 -B -m checks.shared
 python3 -B -m checks.shared_spends
 python3 -B -m checks.uncertainty
 python3 -B -m checks.uncertain_spends
+python3 -B -m checks.recovery
+python3 -B -m checks.recovery_spends
 python3 -B -m reference.vectors
 python3 -B checks/check.py
 python3 -B checks/planning.py
@@ -64,7 +66,7 @@ The full reproduction compares the [recorded results](results/path-spends.txt) a
 
 Run `python3 -B -m checks.nested` for the [nested examples](COMPOSITION.md) with placeholders. The [tests](tests/test_composition.py) compare the capacity, independent cost minima and actual byte schedules with a chronological search over 6,561 budget states for the main example and 256 for each of three other policy trees. They also enumerate every subset of the eight mode offers as available and as required on each tree.
 
-For real test signatures, pass the completed build directory. This is also the final step of `./reproduce.sh --full`.
+For real test signatures, pass the completed build directory. The full reproduction runs this check automatically.
 
 ```sh
 python3 -B -m checks.nested "$run"
@@ -99,6 +101,22 @@ python3 -B -m checks.uncertain_spends "$run"
 ```
 
 The [runner](checks/uncertain_spends.py) uses a fresh key set and ledger for each of 81 two-message trials. It fixes the required action before selecting the outcome. In the 39 trials with one early response it signs once, probes all three completions with that receipt, and checks the same bytes in the selected witness. The two transactions have different signing messages. The [recorded output](results/uncertain-spends.txt) groups totals by next pair. `A.F`, `B.F` and `C.F` designate the starter. `one` lets the planner choose. The full run compares both transcripts.
+
+## Recovery after issuance
+
+`python3 -B -m checks.recovery` computes the [minimum F allocations](results/recovery.txt) for four fixed layouts. The [independent test](tests/test_recovery.py) prices complete witness pairs using hand-counted overhead and ordered signature lengths. It tries all 64 combinations of zero to three F uses per owner, both signing modes and every allowed order of one or two early votes. The 2,304 single and 4,608 ordered double openings include infeasible choices.
+
+The test also matches the two prefixes on one leaf in 648 cases covering four layouts, 27 positive allocations and all six orders. It checks the reserve lower bounds and worst costs at the attaining allocations.
+
+Run `python3 -B -m checks.recovery_spends` for offline placeholders. For public test signatures, pass the completed interpreter build directory.
+
+```sh
+python3 -B -m checks.recovery_spends "$run"
+```
+
+The [runner](checks/recovery_spends.py) creates a fresh ledger and key set per trial. The first 108 trials start with A.F. The other 72 start with A.F then B.F. It observes each next pair and one of three events. An exact retry after reopening the ledger returns the recorded bytes. A revision changes one output by a satoshi. An interruption raises an exception after the last reservation and before the test backend produces a response. The ledger is reopened without clearing that reservation.
+
+In the [transcript](results/recovery-spends.txt), a dash marks one of 28 planner stops after the early reservations. The other 152 trials each complete two distinct messages, check their actual witnesses and retry without additional uses. The interpreter also checks 60 negative cases by applying each retained current witness to the one-satoshi revision. The full run compares both transcripts. See [the assumptions and hand calculations](RECOVERY.md).
 
 ## Interpreter and callback checks
 
