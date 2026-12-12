@@ -118,6 +118,8 @@ These counts answer a different question from revising an already signed spend. 
 
 The [nested extension](COMPOSITION.md) applies this rule at each threshold over independent child policies. An AND can require two signatures for one vote. Grouping them correctly changes which first spend preserves a future quorum.
 
+The [timing comparison](UNCERTAINTY.md) keeps the same starting counters and changes when the wallet learns who can sign the next message. With just one L authorized across two spends, the signed leaf can determine whether any safe first response exists.
+
 ## Safety boundaries
 
 - A composite verifier authorizes either mode. Security depends on both and on correct F state management. A separate recovery custodian needs independently controlled material. A length restriction on a shared seed does not separate people.

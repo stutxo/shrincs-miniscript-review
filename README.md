@@ -32,6 +32,10 @@ With both modes available, one composite key per signer and separate primary and
 
 With one F and one L per signer, a 2-of-3 wallet can make three fresh spends if the tree allows the right pairs. In the [four-leaf experiment](results/shared-spends.txt), increasing total witness size by **four bytes** cuts the largest spend from 11,807 to 6,578 bytes. The [batch planner](IMPLEMENTATION.md#plan-several-fresh-messages) tracks shared counters, per-request limits and overlapping wallet allowances. It reports which first choices keep the whole batch feasible.
 
+## [When will the wallet know who can sign next?](UNCERTAINTY.md)
+
+The same three composite keys can sit in one threshold leaf or three pair leaves. If the next signer pair is known before the current spend, the pair leaves save 10 bytes across two spends in our example. If that information arrives **after one signature**, the pair leaves cost up to 5,187 bytes more. The [scenario planner](IMPLEMENTATION.md#plan-before-the-next-request-is-known) finds the initial commitments that keep every required future possible.
+
 ## Try the planner
 
 From this repository, run the [2-of-3 example](examples/mixed.json) with Python 3.10 or newer. No dependencies, private keys or node are needed.
@@ -42,6 +46,7 @@ python3 -m checks.fresh_spends
 python3 -m checks.paths
 python3 -m checks.nested
 python3 -m checks.shared_spends
+python3 -m checks.uncertainty
 python3 -m unittest discover -s tests
 ```
 
@@ -97,6 +102,7 @@ The [full reproduction instructions](REPRODUCE.md) cover the pinned C++ build, r
 | How many repeated quorums are feasible? | [Lean proof](checks/Capacity.lean) for fixed eligibility and [exhaustive checks](checks/planning.py) |
 | What changes when a vote needs multiple signatures? | [Recursive rules](COMPOSITION.md), [7,329 budget comparisons](tests/test_composition.py) and [nested witness checks](checks/nested.py) |
 | Which layouts keep a whole batch within budget? | [Tradeoff table](results/shared.txt), [8,640 schedule comparisons](tests/test_shared.py) and [30 fresh spends](results/shared-spends.txt) |
+| Which signatures can be issued before the next request is known? | [Timing comparison](results/uncertainty.txt), [lower bounds](docs/uncertainty-bounds.md) and [162 test spends](results/uncertain-spends.txt) |
 | What if different inputs permit different signers or modes? | [Flow model and enumeration](checks/batch.py) with [proof and limitations](ANALYSIS.md#a-how-many-fresh-requests-can-finish) |
 | What does a competing key layout cost? | [Tree search](checks/layout.py) and [original hand translations](docs/first-pass.md) |
 

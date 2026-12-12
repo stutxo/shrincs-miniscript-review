@@ -98,14 +98,10 @@ def _paths(tree, keys, level=0):
     ]
 
 
-def analyze_batch(requests, keys, budgets, *, allowances=()):
-    """Minimum total bytes, peak bytes and L count, or None if no complete schedule.
-
-    No signing or cache lookups. See SHARED.md for input assumptions and bounds.
-    """
-    if not 1 <= len(requests) <= 8:
-        raise ValueError("expected 1..8 distinct fresh messages")
+def _prepare(requests, keys, budgets, allowances):
+    """Compile complete leaf choices and a common counter index for both planners."""
     owners, pools, limits, templates = {}, {}, [], []
+    leaf_hashes = {}
 
     def pool(label, mode):
         record = keys[label]
@@ -136,6 +132,7 @@ def analyze_batch(requests, keys, budgets, *, allowances=()):
         row = []
         _, paths = _paths(request.tree, keys)
         for text, root, delay, siblings in paths:
+            leaf_hashes[text] = tapleaf_hash(root.script)
             slots = tuple(_terminals(root))
             if len(slots) > 6:
                 raise ValueError("batch oracle supports at most 6 terminals per leaf")
@@ -199,6 +196,17 @@ def analyze_batch(requests, keys, budgets, *, allowances=()):
                     uses = tuple(c.label for c in choices if c)
                     yield Selection(text, siblings, uses, tuple(args), size), tuple(after)
 
+    return transitions, (0,) * len(limits), tuple(map(len, templates)), leaf_hashes
+
+
+def analyze_batch(requests, keys, budgets, *, allowances=()):
+    """Minimum total bytes, peak bytes and L count, or None if no complete schedule.
+
+    No signing or cache lookups. See SHARED.md for input assumptions and bounds.
+    """
+    if not 1 <= len(requests) <= 8:
+        raise ValueError("expected 1..8 distinct fresh messages")
+    transitions, initial, sizes, _ = _prepare(requests, keys, budgets, allowances)
     # One position per (public bytes, mode). A rejected branch changes no position.
     first = []
     visits = 0
@@ -208,7 +216,7 @@ def analyze_batch(requests, keys, budgets, *, allowances=()):
         nonlocal visits
         if i == len(requests):
             return (0, 0), 0, 0, ()
-        visits += len(templates[i])
+        visits += sizes[i]
         if visits > 500_000:
             raise ValueError("batch oracle search limit exceeded")
         peak = longs = float("inf")
@@ -231,7 +239,7 @@ def analyze_batch(requests, keys, budgets, *, allowances=()):
             return best, peak, longs, schedule
         return None
 
-    answer = visit(0, (0,) * len(limits))
+    answer = visit(0, initial)
     if answer is None:
         return None
     _, peak, longs, schedule = answer

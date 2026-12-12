@@ -249,6 +249,58 @@ Each selection records its expression, bottom-up sibling hashes, key and mode la
 
 This small exact search supports 1–8 requests, tree depth up to 8, at most six terminals per leaf, 1,024 templates per request and a search budget of 500,000 candidate transitions. Exceeding a bound raises `ValueError`. A search limit says nothing about feasibility. Use the [recursive rules](COMPOSITION.md) for larger independent subtrees with fixed conditions.
 
+## Plan before the next request is known
+
+Use [the scenario planner](reference/uncertainty.py) when different future requests would call for different decisions now. Each `Stage` describes a fresh message, the next requests the wallet could observe and the point when it learns which one applies. The wallet must choose the same initial action for every case still possible. [Worked example and decision rule](UNCERTAINTY.md).
+
+| `reveal_after` | What is fixed before the next observation |
+|---|---|
+| `0` | No response. Choose the current leaf and witness once the next request is known |
+| Positive integer k | Exactly k distinct responses on one signed leaf. Every completion retains them |
+| `None`, the default | The entire current witness |
+
+This example allows one L across both spends. The next pair will be AB, AC or BC. A single early F keeps all three possibilities open on a threshold leaf.
+
+```python
+from dataclasses import replace
+from reference.capacity import Budget
+from reference.shared import Allowance, Request
+from reference.uncertainty import Stage, protect
+
+keys = {k: {"hex": f"{i:096x}", "owner": k} for i, k in enumerate("ABC", 1)}
+pub = {k: bytes.fromhex(v["hex"]) for k, v in keys.items()}
+budgets = {p: Budget(((548, 1),), 1) for p in pub.values()}
+limit = Allowance(frozenset((p, "L") for p in pub.values()), 1)
+request = Request("multi_a(2,shr(A),shr(B),shr(C))", max_witness_bytes=7000)
+cases = tuple(
+    Stage(replace(request, allowed=frozenset((pub[k], m) for k in pair for m in "FL")))
+    for pair in ("AB", "AC", "BC")
+)
+root = Stage(request, cases, reveal_after=1)
+advice = protect(root, keys, budgets, allowances=[limit])
+assert advice.strategy.worst == 7747
+assert {c.pools for c in advice.first} == {((p, "F"),) for p in pub.values()}
+alice = next(d for d in advice.options if d.now.pools == ((pub["A"], "F"),))
+assert alice.outcomes[0].witness.uses == ("A.F", "C.F")  # AB next
+assert alice.outcomes[0].future.now.complete.uses == ("A.L", "B.F")
+
+late = replace(root, reveal_after=None)
+assert protect(late, keys, budgets, allowances=[limit]) is None
+assert protect(late, keys, budgets, objective="long").strategy.worst == 2
+```
+
+`protect` minimizes worst total witness bytes by default. Use `objective="peak"` for largest single witness or `"long"` for L count. An answer of `None` means no strategy covers every supplied future under these rules. Each objective may select a different strategy.
+
+- `advice.first` lists every feasible initial commitment. `advice.options` gives its best continuation. `advice.strategy` picks a minimum-cost option.
+- `decision.now` gives the early leaf hash and public-key/mode pairs. It includes `complete` when the whole current witness must be fixed. Before any response there is no leaf commitment.
+- `decision.outcomes[i]` gives the current witness and the next decision for `cases[i]`. A terminal decision has one outcome with no future. Issue only the approved commitment and the continuation for the observation that actually occurs.
+
+For a partial response the reference groups by leaf hash and actual public bytes and mode. The transaction, hash type, counter snapshot and other signing fields are fixed within the stage. A second proof for an identical leaf can still use the same response. Resolve the actual signing digest and verify cached bytes before treating responses as interchangeable. Each retained response consumes exactly one use in the resulting witness.
+
+Put indistinguishable futures under a common stage until the wallet can tell them apart. The planner rejects equal sibling requests. Normalize equivalent labels, trees and permission sets before building the input. The wallet learns only the next case at each disclosure. A terminal stage takes the default timing.
+
+The planner shares the batch grammar and budget checks. It supports up to 64 stage occurrences, eight messages per path and 500,000 units of search work counting candidate templates and continuation comparisons. Invalid inputs or exceeded bounds raise `ValueError`. The prototype assumes all committed responses remain usable. It cannot predict unlisted future restrictions or recover lost signing slots.
+
 ## Test issuance separately
 
 The [synthetic builder](reference/spend.py) computes the digest and calls the same planner used by the JSON example. `preview` takes explicitly permitted key and mode pairs and returns a report plus an immutable order, or no order on failure. Passing that order to `complete` simulates explicit approval inside a trusted test process. The order is not an authenticated wallet message. The experiment assembles witness arguments in reverse execution order and checks the input size against the plan. See [the test harness](checks/fresh_spends.py) and [run instructions](REPRODUCE.md#fresh-spends-and-signer-simulation).
