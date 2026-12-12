@@ -301,6 +301,54 @@ Put indistinguishable futures under a common stage until the wallet can tell the
 
 The planner shares the batch grammar and budget checks. It supports up to 64 stage occurrences, eight messages per path and 500,000 units of search work counting candidate templates and continuation comparisons. Invalid inputs or exceeded bounds raise `ValueError`. The prototype assumes all committed responses remain usable. It cannot predict unlisted future restrictions or recover lost signing slots.
 
+## Check recovery before signing
+
+Use [`assess`](reference/recovery.py) before committing the first response when the wallet needs to handle an output revision or an interrupted reservation. Start with balances **before** issuance. The [worked comparison](RECOVERY.md) uses one shared L allowance and a 7,000-byte cap per witness.
+
+```python
+from dataclasses import replace
+from reference.capacity import Budget
+from reference.recovery import assess
+from reference.shared import Allowance, Request
+from reference.uncertainty import Stage
+
+keys = {k: {"hex": f"{i:096x}", "owner": k} for i, k in enumerate("ABC", 1)}
+pub = {k: bytes.fromhex(v["hex"]) for k, v in keys.items()}
+once = Budget(((548, 1),), 1)
+twice = Budget(((548, 1), (564, 1)), 1)
+budgets = {pub["A"]: twice, pub["B"]: once, pub["C"]: once}
+limit = Allowance(frozenset((p, "L") for p in pub.values()), 1)
+request = Request("multi_a(2,shr(A),shr(B),shr(C))", max_witness_bytes=7000)
+next_pairs = tuple(
+    Stage(replace(request, allowed=frozenset((pub[k], m) for k in pair for m in "FL")))
+    for pair in ("AB", "AC", "BC")
+)
+root = Stage(request, next_pairs, reveal_after=1)
+
+def alice_first(stock):
+    options = assess(root, keys, stock, allowances=[limit])
+    return next(p for p in options if p.opening.pools == ((pub["A"], "F"),))
+
+plan = alice_first(budgets)
+assert plan.revised[2].total == 7763         # BC next, distinct digest
+assert plan.interrupted[2] is None          # BC next, unresolved A.F on this leaf
+assert plan.worst is None                   # fails the full guarantee
+extra = alice_first(budgets | {pub["B"]: twice})
+assert extra.worst == 7763
+assert extra.interrupted[2].current.uses == ("A.L", "B.F")
+```
+
+The input is a `Stage` with a positive `reveal_after` and terminal next cases. The output lists every early commitment that can finish all cases when its responses are retained. Each possible last early pool gets its own entry. A result of `()` means even that basic requirement fails.
+
+1. Read `opening.leaf_hash` and `opening.pools` together. `last` identifies the final early request. For two early responses, the other pool signs first. For more than two the planner assumes the earlier requests all succeed independently.
+2. In `retained`, `revised` and `interrupted`, index `i` corresponds to `root.cases[i]`. Each feasible schedule has `current` and `following` selections and their `total` witness bytes. A missing schedule is `None`. A verified cached response after lost delivery belongs in `retained`.
+3. If all three outcomes must work, discard entries with `worst is None`. Minimize `worst` over the remaining authorized entries. The example has only one possible leaf for Alice's F. With several leaves, compare all eligible entries.
+4. Verify the actual receipt status and digest at the signer. A revision requires fresh approval. For an interruption, the example blocks the unresolved key, mode and digest while keeping earlier responses. Check this assumption against the signer before relying on a schedule.
+
+The function handles two messages and one disclosure. To [cover either of two early calls](RECOVERY.md#what-if-either-of-two-calls-can-fail), assess both prefix lengths and match the opening leaf and first pool across them. The [example search](checks/recovery.py) does this for all six designated orders.
+
+The function inherits the scenario planner's input bounds and allows another 500,000 units of search work for recovery. Search limits raise `ValueError`. If an event already happened, take the signer's actual new snapshot before planning fresh requests. Never debit an already advanced snapshot a second time.
+
 ## Test issuance separately
 
 The [synthetic builder](reference/spend.py) computes the digest and calls the same planner used by the JSON example. `preview` takes explicitly permitted key and mode pairs and returns a report plus an immutable order, or no order on failure. Passing that order to `complete` simulates explicit approval inside a trusted test process. The order is not an authenticated wallet message. The experiment assembles witness arguments in reverse execution order and checks the input size against the plan. See [the test harness](checks/fresh_spends.py) and [run instructions](REPRODUCE.md#fresh-spends-and-signer-simulation).

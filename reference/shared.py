@@ -98,10 +98,12 @@ def _paths(tree, keys, level=0):
     ]
 
 
-def _prepare(requests, keys, budgets, allowances):
-    """Compile complete leaf choices and a common counter index for both planners."""
+def _prepare(requests, keys, budgets, allowances, *, charged=frozenset()):
+    """Compile choices with optional prior debits from one feasible early witness."""
     owners, pools, limits, templates = {}, {}, [], []
     leaf_hashes = {}
+    # Within a leaf each public key can participate at most once.
+    horizon = len(requests) + int(bool(charged))
 
     def pool(label, mode):
         record = keys[label]
@@ -114,11 +116,11 @@ def _prepare(requests, keys, budgets, allowances):
             if mode == "F":
                 lengths = []
                 for length, n in budget.f_runs:
-                    lengths.extend([length] * min(n, len(requests) - len(lengths)))
-                    if len(lengths) == len(requests):
+                    lengths.extend([length] * min(n, horizon - len(lengths)))
+                    if len(lengths) == horizon:
                         break
             else:
-                lengths = [5777] * min(budget.l_remaining, len(requests))
+                lengths = [5777] * min(budget.l_remaining, horizon)
             pools[identity] = len(limits)
             limits.append(lengths)
         return pools[identity]
@@ -196,7 +198,11 @@ def _prepare(requests, keys, budgets, allowances):
                     uses = tuple(c.label for c in choices if c)
                     yield Selection(text, siblings, uses, tuple(args), size), tuple(after)
 
-    return transitions, (0,) * len(limits), tuple(map(len, templates)), leaf_hashes
+    if any(p not in pools or not limits[pools[p]] for p in charged):
+        raise ValueError("cannot charge an unavailable pool")
+    # Dict insertion order is the coordinate order assigned by pool() above.
+    initial = tuple(int(p in charged) for p in pools)
+    return transitions, initial, tuple(map(len, templates)), leaf_hashes
 
 
 def analyze_batch(requests, keys, budgets, *, allowances=()):

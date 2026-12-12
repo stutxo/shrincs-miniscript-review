@@ -79,6 +79,14 @@ def _index(root):
     return stages, children
 
 
+def _signing_pools(step, keys):
+    pools = []
+    for label in step.uses:
+        key, mode = label.split(".")
+        pools.append((bytes.fromhex(keys[key]["hex"]), mode))
+    return tuple(pools)
+
+
 def protect(root, keys, budgets, *, allowances=(), objective="total"):
     """Minimize the worst total bytes, peak bytes or L uses over the supplied cases.
 
@@ -98,12 +106,9 @@ def protect(root, keys, budgets, *, allowances=(), objective="total"):
         # Within this request the transaction and sighash are fixed. Equal scripts
         # in the same tree have the same signing message, even via different proofs.
         leaf_hash = hashes[step.expression]
-        pools = []
-        for label in step.uses:
-            key, mode = label.split(".")
-            pools.append((bytes.fromhex(keys[key]["hex"]), mode))
+        pools = _signing_pools(step, keys)
         if count is None:
-            yield Commitment(leaf_hash, tuple(pools), step)
+            yield Commitment(leaf_hash, pools, step)
         else:
             for chosen in combinations(pools, count):
                 yield Commitment(leaf_hash, tuple(sorted(chosen)), None)

@@ -36,6 +36,10 @@ With one F and one L per signer, a 2-of-3 wallet can make three fresh spends if 
 
 The same three composite keys can sit in one threshold leaf or three pair leaves. If the next signer pair is known before the current spend, the pair leaves save 10 bytes across two spends in our example. If that information arrives **after one signature**, the pair leaves cost up to 5,187 bytes more. The [scenario planner](IMPLEMENTATION.md#plan-before-the-next-request-is-known) finds the initial commitments that keep every required future possible.
 
+## [What if signing is interrupted or the transaction changes?](RECOVERY.md)
+
+With one L allowed across two 2-of-3 spends, a one-satoshi output change can leave the wallet short of an F signature. Giving a spare to the right signer can preserve every next pair. Under the [test signer's retry rules](RECOVERY.md#the-experiment), covering a revision or interruption at either of two calls requires five F uses for Alice then Bob and six for any designated order. The [recovery planner](IMPLEMENTATION.md#check-recovery-before-signing) checks which earlier signatures must survive.
+
 ## Try the planner
 
 From this repository, run the [2-of-3 example](examples/mixed.json) with Python 3.10 or newer. No dependencies, private keys or node are needed.
@@ -47,6 +51,7 @@ python3 -m checks.paths
 python3 -m checks.nested
 python3 -m checks.shared_spends
 python3 -m checks.uncertainty
+python3 -m checks.recovery
 python3 -m unittest discover -s tests
 ```
 
@@ -103,6 +108,7 @@ The [full reproduction instructions](REPRODUCE.md) cover the pinned C++ build, r
 | What changes when a vote needs multiple signatures? | [Recursive rules](COMPOSITION.md), [7,329 budget comparisons](tests/test_composition.py) and [nested witness checks](checks/nested.py) |
 | Which layouts keep a whole batch within budget? | [Tradeoff table](results/shared.txt), [8,640 schedule comparisons](tests/test_shared.py) and [30 fresh spends](results/shared-spends.txt) |
 | Which signatures can be issued before the next request is known? | [Timing comparison](results/uncertainty.txt), [lower bounds](docs/uncertainty-bounds.md) and [162 test spends](results/uncertain-spends.txt) |
+| Who needs spare signing capacity after a revision or interruption? | [Minimum allowances](results/recovery.txt), [6,912 opening comparisons](tests/test_recovery.py) and [recovery checks](results/recovery-spends.txt) |
 | What if different inputs permit different signers or modes? | [Flow model and enumeration](checks/batch.py) with [proof and limitations](ANALYSIS.md#a-how-many-fresh-requests-can-finish) |
 | What does a competing key layout cost? | [Tree search](checks/layout.py) and [original hand translations](docs/first-pass.md) |
 
