@@ -8,6 +8,8 @@ Every tree below can make all 12 choices from scratch, three pairs times four mo
 
 ## Choosing a design
 
+The [shared-budget experiment](SHARED.md) asks how these layouts behave across three distinct messages with a per-spend size limit. Here the focus is on keeping alternatives open for a single transaction.
+
 - **Same authority in both modes.** Use one composite SHRINCS key per person and one `multi_a` leaf. It gives the lowest worst-case overhead in every column of this comparison.
 - **Separate credentials, pair known.** Use three pair leaves with two inline selectors each. Any partner in the *chosen pair* can switch modes. The design saves 52 to 84 bytes per witness over one six-key threshold leaf. Changing partners requires another signature from whoever signed first.
 - **Separate credentials, Alice always starts when involved.** Split only Alice's mode across two leaves and use inline selectors for Bob and Carol. The other two can still finish in either mode after Alice signs. This saves 17 to 19 bytes per witness. A Bob-and-Carol spend remains possible.

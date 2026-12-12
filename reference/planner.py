@@ -91,13 +91,18 @@ def select(leaf: Leaf, alternatives, *, largest=False):
 
 
 def witness(leaf, choices, control):
+    return witness_parts(leaf.script, leaf.slots, choices, control)
+
+
+def witness_parts(script, slots, choices, control):
+    """Serialize the argument layout after a planner has picked the active terminals."""
     args = []
-    for slot, c in reversed(list(zip(leaf.slots, choices, strict=True))):
+    for slot, c in reversed(list(zip(slots, choices, strict=True))):
         args.append(c)
         if slot.paired and (c is None or c.mode == "L"):
             args.append(None)
     lengths = [c.length if c else 0 for c in args]
-    items = lengths + [len(leaf.script), control]
+    items = lengths + [len(script), control]
     size = len(compact(len(items))) + sum(len(compact(n)) + n for n in items)
     return size, lengths, [c.label if c else None for c in args]
 

@@ -128,6 +128,8 @@ For each layout the [full experiment](results/nested.txt) checks all `3⁴ = 81`
 
 ## Limits for implementers
 
+For a short sequence with overlapping resources, see [shared signing budgets](SHARED.md). That planner enumerates complete leaf choices and tracks the ordered counters across requests.
+
 - The compiler checks public bytes and owner IDs across the whole tree. These checks cannot establish independence of seeds, custodians or external quotas. Repeated material or a quota shared across siblings invalidates the allocation proof.
 - Separate leaves change the signed commitment. Track [reusable responses per leaf](PATHS.md) before applying a one-leaf model. If a false child needs a signature, or choices impose incompatible timelocks, include those constraints in the state.
 - The prototype uses a maximum nesting depth of 64, a conservative limit of 997 argument slots and a cost horizon of 0–16. The capacity calculation itself has no 16-message limit. This is a research subset with no general Miniscript type checker, signer authorization, chain-age check or relay guarantee.

@@ -15,6 +15,7 @@ run_python_models() {
 run_reference_tests() {
     (cd "$root" && python3 -B -m unittest discover -s tests)
     (cd "$root" && python3 -B -m checks.paths) | diff -u "$root/results/paths.txt" -
+    (cd "$root" && python3 -B -m checks.shared) | diff -u "$root/results/shared.txt" -
 }
 
 if [[ $# == 0 || ( $# == 1 && $1 == --models ) ]]; then
@@ -82,3 +83,5 @@ diff -u "$root/results/fresh-spends.txt" fresh-spends.txt
 diff -u "$root/results/path-spends.txt" path-spends.txt
 (cd "$root" && python3 -B -m checks.nested "$run") | tee nested.txt
 diff -u "$root/results/nested.txt" nested.txt
+(cd "$root" && python3 -B -m checks.shared_spends "$run") | tee shared-spends.txt
+diff -u "$root/results/shared-spends.txt" shared-spends.txt

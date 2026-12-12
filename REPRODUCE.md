@@ -14,6 +14,8 @@ python3 -B -m checks.fresh_spends
 python3 -B -m checks.paths
 python3 -B -m checks.path_spends
 python3 -B -m checks.nested
+python3 -B -m checks.shared
+python3 -B -m checks.shared_spends
 python3 -B -m reference.vectors
 python3 -B checks/check.py
 python3 -B checks/planning.py
@@ -69,6 +71,20 @@ python3 -B -m checks.nested "$run"
 The [runner](checks/nested.py) checks all 81 assignments of ε, F and L for each four-terminal layout and all nine for a two-terminal OR. It signs once per offered key and mode on each test digest, then reuses the responses to measure the truth table. The interpreter checks the exact outcome and witness size. The [recorded results](results/nested.txt) give the range of canonical witness sizes and the largest accepted size in the test set.
 
 A separate experiment issues only the selected signatures on distinct messages with fresh keys for each scenario. It checks six spends per layout across the one-, two- and three-message schedules, reporting the remaining fresh capacity after each spend.
+
+## Shared signing budgets
+
+Run `python3 -B -m checks.shared` to reproduce the [tree bounds](results/shared.txt). The [tests](tests/test_shared.py) check each gap in the tradeoff table with a separate bottom-up enumeration of binary trees. They compare the planner with chronological enumeration in 4,608 cases over six layouts, changing witness limits and all 64 subsets of six independent uses. Another 4,032 cases cover overlapping allowances and different permitted modes per request.
+
+The tests also compare the batch planner to the [independent-subtree calculation](COMPOSITION.md) for 160 seeded policy and budget snapshots at three horizons each. These cases vary the next F lengths, guard conditions, hash type and relative lock.
+
+Run `python3 -B -m checks.shared_spends` for placeholder schedules, or pass the completed full build directory to check the [witness transcript](results/shared-spends.txt).
+
+```sh
+python3 -B -m checks.shared_spends "$run"
+```
+
+The [runner](checks/shared_spends.py) uses a fresh disposable ledger for each scenario. It compares the selected proof to the test tree commitment, assembles each transaction with current quotes, retries it and checks the next decision against the remaining balances. Nine three-message schedules and two counter-order experiments of one and two spends give 30 transactions. For each size-constrained three-message schedule it checks infeasibility one byte below the chosen peak in the planner. The full reproduction compares the planner and interpreter transcripts automatically.
 
 ## Interpreter and callback checks
 

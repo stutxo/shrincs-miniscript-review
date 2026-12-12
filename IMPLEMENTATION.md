@@ -182,6 +182,73 @@ assert completions(tree, offers, "00" * 32, require=["A.F"]) == 6
 
 `completions` answers a single-message question with the same offer format as `plan`. It counts canonical patterns containing every required label. A requirement filters patterns without authenticating a response. Supply verified cache entries for any responses already issued and account for their debits before quoting again. Neither query signs or reserves. The nested prototype shares the terminal encoder with the flat planner and has its own parser. The JSON planner and `preview` still accept only their original grammar.
 
+## Plan several fresh messages
+
+Use [the batch planner](reference/shared.py) for a short, ordered list of distinct fresh signing messages. A `Request` contains one expression or a binary tuple of subtrees. Each leaf accepts the flat or nested syntax above. The planner enumerates whole leaves and debits the same public-key and mode pool wherever it appears. The [worked comparison](SHARED.md) explains why summing leaf capacities and merging per-owner mode lists can both overestimate the result.
+
+```python
+from dataclasses import replace
+from reference.capacity import Budget
+from reference.shared import Allowance, Request, analyze_batch
+
+keys = {k: {"hex": f"{i:096x}", "owner": k} for i, k in enumerate("ABC", 1)}
+pub = {k: bytes.fromhex(v["hex"]) for k, v in keys.items()}
+tree = "multi_a(2,shr(A),shr(B),shr(C))"
+budgets = {p: Budget(((548, 1),), 1) for p in pub.values()}
+requests = [Request(tree, max_witness_bytes=6488)] * 3
+result = analyze_batch(requests, keys, budgets)
+assert (result.min_peak, result.min_long, len(result.first)) == (6488, 3, 6)
+assert [step.witness_bytes for step in result.cheapest] == [6488] * 3
+
+# Choose the first pair and both modes before anyone signs.
+ab = frozenset(((pub["A"], "F"), (pub["B"], "L")))
+requests[0] = replace(requests[0], allowed=ab)
+fixed = analyze_batch(requests, keys, budgets)
+assert [step.uses for step in fixed.first] == [("A.F", "B.L")]
+
+# Authorize at most two F uses across three separate state counters.
+limit = Allowance(frozenset((p, "F") for p in pub.values()), 2)
+assert analyze_batch(requests, keys, budgets, allowances=[limit]) is None
+```
+
+`allowed` optionally restricts a single request to a frozenset of `(public_bytes, mode)` pairs. Omission considers all budgeted modes permitted by the policy. An empty set permits none. Each `Allowance` caps fresh issuances across its members throughout the batch. Overlapping groups all apply. List only pools referenced by the batch. Always supply per-key budgets as well. A group limit never grants a key additional signatures.
+
+The F and L balances describe separate resources even if the wallet sets an overall authorization limit. For example, with two L uses and one F per person, all three requests are possible under the two-F allowance if the size limits are lifted. The required peak grows to 11,717 bytes. The wallet must permit the relevant L uses before computing this schedule.
+
+To try different leaf choices under a shared F counter, reuse the example's registry with two sibling leaves.
+
+```python
+from reference.capacity import Budget
+from reference.shared import Request, analyze_batch
+
+keys = {k: {"hex": f"{i:096x}", "owner": k} for i, k in enumerate("ABC", 1)}
+public = {k: bytes.fromhex(v["hex"]) for k, v in keys.items()}
+strict = "and_v(v:pk_f(shr(B)),pk_cap(shr(A),548))"
+other = "and_v(v:pk_f(shr(C)),pk(shr(A)))"
+request = Request((strict, other))
+budgets = {p: Budget(((548, 1),)) for p in public.values()}
+budgets[public["A"]] = Budget(((548, 1), (564, 1)))
+one = analyze_batch([request], keys, budgets)
+two = analyze_batch([request, request], keys, budgets)
+assert one.cheapest[0].expression == other
+assert [step.expression for step in two.first] == [strict]
+assert [step.witness_bytes for step in two.cheapest] == [1250, 1260]
+```
+
+Each entry denotes a different signing message, even when the settings repeat. No digest or cache checks run in this planner. Use the exact leaf commitment, hash type and digest to handle earlier responses separately.
+
+| Result | Interpretation |
+|---|---|
+| `None` | No complete schedule meets the supplied constraints |
+| `first` | Every first leaf and mode choice with a feasible continuation, including more expensive ones |
+| `cheapest` | Minimum total witness bytes, breaking ties by smaller peak |
+| `min_peak` | Smallest achievable largest witness. To realize it, rerun with each limit reduced to the smaller of its original limit and this value |
+| `min_long` | Fewest L signatures across feasible schedules. The byte optimum may use more |
+
+Each selection records its expression, bottom-up sibling hashes, key and mode labels in script order, witness arguments in serialization order and size. Recheck the actual transaction and current quotes before issuance. The [test runner](checks/shared_spends.py) exercises this step for flat leaves. The output alone cannot authorize a signature.
+
+This small exact search supports 1–8 requests, tree depth up to 8, at most six terminals per leaf, 1,024 templates per request and a search budget of 500,000 candidate transitions. Exceeding a bound raises `ValueError`. A search limit says nothing about feasibility. Use the [recursive rules](COMPOSITION.md) for larger independent subtrees with fixed conditions.
+
 ## Test issuance separately
 
 The [synthetic builder](reference/spend.py) computes the digest and calls the same planner used by the JSON example. `preview` takes explicitly permitted key and mode pairs and returns a report plus an immutable order, or no order on failure. Passing that order to `complete` simulates explicit approval inside a trusted test process. The order is not an authenticated wallet message. The experiment assembles witness arguments in reverse execution order and checks the input size against the plan. See [the test harness](checks/fresh_spends.py) and [run instructions](REPRODUCE.md#fresh-spends-and-signer-simulation).

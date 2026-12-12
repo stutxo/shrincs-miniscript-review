@@ -1,0 +1,14 @@
+catalog     cycles  all overhead  mixed overhead  peak W   one attaining tree
+composite        1           157             157    6488   HHH@0
+composite        2           157             157    6488   HHH@0
+separate         1           246             246    6577   -LL@3 L-L@3 LF-@3 LL-@3 -FF@4 -FL@4 -LF@4 F-F@4 F-L@4 FF-@4 FL-@4 L-F@4
+separate         1           248             214    6545   -FL@3 FL-@3 L-F@3 LL-@3 -FF@4 -LF@4 -LL@4 F-F@4 F-L@4 FF-@4 L-L@4 LF-@4
+separate         1           307             182    6513   -FL@2 FL-@2 L-F@2 -LD@4 D-L@4 FFF@4 LD-@4
+separate         2           246             246    6577   -LL@3 L-L@3 LF-@3 LL-@3 -FF@4 -FL@4 -LF@4 F-F@4 F-L@4 FF-@4 FL-@4 L-F@4
+separate         2           248             245    6576   FFL@2 FLF@2 LFF@2 LL-@3 -LL@4 L-L@4
+separate         2           280             214    6545   -FL@3 -LF@3 F-L@3 FL-@3 L-F@3 LF-@3 L-L@4 LL-@4 -FF@5 -LL@5 F-F@5 FF-@5
+model32          1           173             173    6504   FFF@2 FLL@2 LFL@2 LLF@2
+model32          1           200             168    6499   -FL@3 FL-@3 L-F@3 LL-@3 -FF@4 -LF@4 -LL@4 F-F@4 F-L@4 FF-@4 L-L@4 LF-@4
+model32          1           237             136    6467   -FL@2 FL-@2 L-F@2 FFF@4 LF-@4 LLL@4 -LF@5 F-L@5
+model32          2           173             173    6504   FFF@2 FLL@2 LFL@2 LLF@2
+model32          2           205             168    6499   -FL@3 -LF@3 F-L@3 FFF@3 FL-@3 L-F@3 LF-@3 LLL@3
