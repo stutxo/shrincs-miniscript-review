@@ -1,0 +1,9 @@
+catalog     layout      witnesses    responses    F(A,B,C)     L(A,B,C)
+composite   any                12            6    (1, 1, 1)    (1, 1, 1)
+separate    fresh              12           24    (4, 4, 4)    (4, 4, 4)
+separate    partner            12           12    (2, 2, 2)    (2, 2, 2)
+separate    alice              16           10    (1, 2, 2)    (1, 2, 2)
+separate    any                12            6    (1, 1, 1)    (1, 1, 1)
+separate    three-F            12           21    (3, 3, 3)    (4, 4, 4)
+separate    two-F              12           12    (2, 2, 2)    (2, 2, 2)
+Hashcover accepted 88 witnesses and rejected the stale cross-leaf response.

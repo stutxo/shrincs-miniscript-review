@@ -14,6 +14,7 @@ run_python_models() {
 
 run_reference_tests() {
     (cd "$root" && python3 -B -m unittest discover -s tests)
+    (cd "$root" && python3 -B -m checks.paths) | diff -u "$root/results/paths.txt" -
 }
 
 if [[ $# == 0 || ( $# == 1 && $1 == --models ) ]]; then
@@ -77,3 +78,5 @@ run_reference_tests
 (cd "$root" && python3 -B -m reference.vectors --replay "$run/check_tx")
 (cd "$root" && python3 -B -m checks.fresh_spends "$run") | tee fresh-spends.txt
 diff -u "$root/results/fresh-spends.txt" fresh-spends.txt
+(cd "$root" && python3 -B -m checks.path_spends "$run") | tee path-spends.txt
+diff -u "$root/results/path-spends.txt" path-spends.txt

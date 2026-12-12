@@ -177,7 +177,9 @@ def compile_policy(expression: str, keys: dict) -> Leaf:
         if sum(1 + int(x.paired) for x in slots) + 3 > 1000:
             raise ValueError("threshold exceeds the reference stack bound")
         return Leaf(bytes(code) + script_num(k) + b"\x87", tuple(slots), k)
-    if name == "and_v" and len(args) == 2 and args[0].startswith("v:pk("):
+    # Each allowed left child ends in a single CHECK, even for the key selector.
+    verifiable = ("v:pk(", "v:pk_f(", "v:pk_l(", "v:pk_by_mode(")
+    if name == "and_v" and len(args) == 2 and args[0].startswith(verifiable):
         left = atom(args[0][2:])
         code = left.script[:-1] + VERIFY
         right, xs = call(args[1])
