@@ -1,0 +1,8 @@
+multi_a(2,A,B,C)  available=ABC  older=-  called=CBA  returned=CBA  selected=CB
+multi_a(2,A,B,C)  available=AB  older=-  called=CBA  returned=BA  selected=BA
+multi_a(2,A,B,C)  available=A  older=-  called=CBA  returned=A  selected=no solution
+or_i(pk(A),and_v(v:older(144),pk(B)))  available=AB  older=no  called=AB  returned=AB  selected=A
+or_i(pk(A),and_v(v:older(144),pk(B)))  available=B  older=no  called=AB  returned=B  selected=no solution
+or_i(pk(A),and_v(v:older(144),pk(B)))  available=B  older=yes  called=AB  returned=B  selected=B
+and_v(v:older(144),pk(B))  available=B  older=no  called=B  returned=B  selected=no solution
+and_v(v:older(144),pk(B))  available=B  older=yes  called=B  returned=B  selected=B

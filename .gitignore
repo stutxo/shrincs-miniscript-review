@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.olean
+.lake/
+build/
+shrincs-run.*/
+/source.tar.gz
+/shrincs.py

@@ -1,0 +1,178 @@
+== Capacity.lean ==
+'Capacity.exact_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Capacity.exact_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+== check.py ==
+One signer                script F/L    depth     witness F/L
+SHRINCS                    50/50         0       605/5834
+single component           34/34         0       589/5818
+split or_i                 71/71         0       628/5856
+split or_d                 71/71         0       626/5856
+split leaves               34/34         1       621/5850
+guarded leaves             56/58         1       643/5874
+delayed mode               62/62         0       617/5846
+delayed split leaves       34/38         1       621/5854
+
+Two of three                script    depth      FF     FL     LL
+SHRINCS                       152        0    1259   6488  11717
+three or_d pairs              221        0    1329   6559  11789
+two uniform leaves            104        1    1243      -  11701
+four mixed leaves             104        2    1275   6504  11733
+
+69-of-69 witness (all F / all L)    41478 / 402279 bytes
+All 64 two-of-three signer availability cases checked.
+17,580 capacity cases checked by exhaustive schedule search.
+== planning.py ==
+171,612 finite-budget instances matched an exhaustive mode search.
+7,680 payload optima matched a separate round-by-round search.
+Witness bytes, greedy [1259, 6504] planned [1275, 1275] saving 5213
+UXMSS(3), two requests, witness limits (605,621) feasible, (621,605) infeasible.
+== batch.py ==
+82,944 exhaustive 2-owner, 2-request cases agreed on feasibility and minimum L.
+5,000 seeded examples up to 4 owners and 4 requests also agreed.
+Bottleneck on the first two inputs ['F--', 'L--', '-F-']
+Rerouting example passed.
+== layout.py ==
+composite
+  max       157   HHH@0
+  total   11717   HHH@0
+   1% L   +0.000 B    HHH@0
+          -0.647 vB   H-H@1 -HH@2 HH-@2
+   5% L   +0.000 B    HHH@0
+          -0.569 vB   H-H@1 -HH@2 HH-@2
+  10% L   +0.000 B    HHH@0
+          -0.477 vB   H-H@1 -HH@2 HH-@2
+  16% L   +0.000 B    HHH@0
+          -0.372 vB   H-H@1 -HH@2 HH-@2
+  17% L   +0.000 B    HHH@0
+          -0.356 vB   H-H@1 -HH@2 HH-@2
+  20% L   +0.000 B    HHH@0
+          -0.307 vB   H-H@1 -HH@2 HH-@2
+  25% L   +0.000 B    HHH@0
+          -0.229 vB   H-H@1 -HH@2 HH-@2
+  50% L   +0.000 B    HHH@0
+          +0.000 vB   HHH@0
+  99% L   +0.000 B    HHH@0
+          +0.000 vB   HHH@0
+  20% L together  mean  +0.000   HHH@0
+  20% L together  fee  -0.467   H-H@1 -HH@2 HH-@2
+split
+  max       173   FFL@2 FLF@2 LFF@2 LLL@2
+  total   11696   -LL@2 L-L@2 LL-@2 -LF@4 -FL@5 F-L@5 FFF@5 FL-@5 L-F@5 LF-@5
+   1% L  -19.202 B    -FF@2 F-F@2 FF-@2 FLL@3 LFL@4 LLF@4
+          -5.536 vB   -FF@2 F-F@2 FF-@2 FLL@3 LFL@4 LLF@4
+   5% L  -12.193 B    -FF@2 F-F@2 FF-@2 FLL@3 LFL@4 LLF@4
+          -3.725 vB   -FF@2 F-F@2 FF-@2 FLL@3 LFL@4 LLF@4
+  10% L   -5.867 B    FFF@1 FLL@2 LFL@3 LLF@3
+          -1.567 vB   -FF@2 F-F@2 FF-@2 FLL@3 LFL@4 LLF@4
+  16% L   -0.299 B    FFF@1 FLL@2 LFL@3 LLF@3
+          -0.075 vB   FFF@1 FLL@2 LFL@3 LLF@3
+  17% L   +0.592 B    FFF@1 FLL@2 LFL@3 LLF@3
+          +0.148 vB   FFF@1 FLL@2 LFL@3 LLF@3
+  20% L   +3.200 B    FFF@1 FLL@2 LFL@3 LLF@3
+          +0.800 vB   FFF@1 FLL@2 LFL@3 LLF@3
+  25% L   +7.333 B    FFF@1 FLL@2 LFL@3 LLF@3
+          +1.833 vB   FFF@1 FLL@2 LFL@3 LLF@3
+  50% L  +16.000 B    FFL@2 FLF@2 LFF@2 LLL@2
+          +4.000 vB   FFL@2 FLF@2 LFF@2 LLL@2
+  99% L  -19.202 B    -LL@2 L-L@2 LL-@2 FFL@3 FLF@4 LFF@4
+          -4.556 vB   -LL@2 L-L@2 LL-@2 FFL@3 FLF@4 LFF@4
+  20% L together  mean -10.600   FFF@1 -LL@2 L-L@3 LL-@4 FLF@5 FFL@6 LFF@6
+  20% L together  fee  -2.600   FFF@1 -LL@2 L-L@3 LL-@4 FLF@5 FFL@6 LFF@6
+Checked parity-tree expression for all integral percentages.
+Continuous probability envelope checked at 26 family/metric vertices.
+== callbacks ==
+multi_a(2,A,B,C)  available=ABC  sane=1  requested=CBA  used=2
+multi_a(2,A,B,C)  available=AB  sane=1  requested=CBA  used=2
+multi_a(2,A,B,C)  available=A  sane=1  requested=CBA  used=0
+or_i(pk(A),pk(B))  available=AB  sane=1  requested=AB  used=1
+or_d(pk(A),pk(B))  available=AB  sane=1  requested=AB  used=1
+thresh(2,or_d(pk(A),pk(D)),a:or_d(pk(B),pk(E)),a:or_d(pk(C),pk(F)))  available=ABCDEF  sane=1  requested=ADBECF  used=2
+thresh(2,multi_a(1,A,D),a:multi_a(1,B,E),a:multi_a(1,C,F))  available=ABCDEF  sane=1  requested=DAEBFC  used=2
+thresh(2,or_i(pk(A),pk(D)),a:or_i(pk(B),pk(E)),a:or_i(pk(C),pk(F)))  available=ABCDEF  sane=0  requested=ADBECF  used=0
+== transactions ==
+pk/F                          605   No error
+pk/L                         5834   No error
+pk/empty                       55   Script evaluated without error but finished with a false/empty top stack element
+pk/both                      6385   Stack size must be exactly one after execution
+guard0/F/explicit             612   No error
+guard0/L/explicit            5841   Script failed an OP_VERIFY operation
+guard1/F/explicit             614   Script failed an OP_VERIFY operation
+guard1/L/explicit            5843   No error
+composite/---                 159   Script evaluated without error but finished with a false/empty top stack element
+composite/--F                 709   Script evaluated without error but finished with a false/empty top stack element
+composite/--L                5938   Script evaluated without error but finished with a false/empty top stack element
+composite/-F-                 709   Script evaluated without error but finished with a false/empty top stack element
+composite/-FF                1259   No error
+composite/-FL                6488   No error
+composite/-L-                5938   Script evaluated without error but finished with a false/empty top stack element
+composite/-LF                6488   No error
+composite/-LL               11717   No error
+composite/F--                 709   Script evaluated without error but finished with a false/empty top stack element
+composite/F-F                1259   No error
+composite/F-L                6488   No error
+composite/FF-                1259   No error
+composite/FFF                1809   Script evaluated without error but finished with a false/empty top stack element
+composite/FFL                7038   Script evaluated without error but finished with a false/empty top stack element
+composite/FL-                6488   No error
+composite/FLF                7038   Script evaluated without error but finished with a false/empty top stack element
+composite/FLL               12267   Script evaluated without error but finished with a false/empty top stack element
+composite/L--                5938   Script evaluated without error but finished with a false/empty top stack element
+composite/L-F                6488   No error
+composite/L-L               11717   No error
+composite/LF-                6488   No error
+composite/LFF                7038   Script evaluated without error but finished with a false/empty top stack element
+composite/LFL               12267   Script evaluated without error but finished with a false/empty top stack element
+composite/LL-               11717   No error
+composite/LLF               12267   Script evaluated without error but finished with a false/empty top stack element
+composite/LLL               17496   Script evaluated without error but finished with a false/empty top stack element
+pairs/---                     371   Script evaluated without error but finished with a false/empty top stack element
+pairs/--F                     920   Script evaluated without error but finished with a false/empty top stack element
+pairs/--L                    6150   Script evaluated without error but finished with a false/empty top stack element
+pairs/-F-                     920   Script evaluated without error but finished with a false/empty top stack element
+pairs/-FF                    1469   No error
+pairs/-FL                    6699   No error
+pairs/-L-                    6150   Script evaluated without error but finished with a false/empty top stack element
+pairs/-LF                    6699   No error
+pairs/-LL                   11929   No error
+pairs/F--                     920   Script evaluated without error but finished with a false/empty top stack element
+pairs/F-F                    1469   No error
+pairs/F-L                    6699   No error
+pairs/FF-                    1469   No error
+pairs/FFF                    2018   Script evaluated without error but finished with a false/empty top stack element
+pairs/FFL                    7248   Script evaluated without error but finished with a false/empty top stack element
+pairs/FL-                    6699   No error
+pairs/FLF                    7248   Script evaluated without error but finished with a false/empty top stack element
+pairs/FLL                   12478   Script evaluated without error but finished with a false/empty top stack element
+pairs/L--                    6150   Script evaluated without error but finished with a false/empty top stack element
+pairs/L-F                    6699   No error
+pairs/L-L                   11929   No error
+pairs/LF-                    6699   No error
+pairs/LFF                    7248   Script evaluated without error but finished with a false/empty top stack element
+pairs/LFL                   12478   Script evaluated without error but finished with a false/empty top stack element
+pairs/LL-                   11929   No error
+pairs/LLF                   12478   Script evaluated without error but finished with a false/empty top stack element
+pairs/LLL                   17708   Script evaluated without error but finished with a false/empty top stack element
+delay/disabled-F             1218   No error
+delay/disabled-L             6447   Locktime requirement not satisfied
+delay/old-A                  6447   Invalid SHRINCS signature
+delay/144-F                  1250   No error
+delay/144-L                  6463   No error
+delay/v2-seq143              5846   Locktime requirement not satisfied
+delay/v1-seq144              5846   Locktime requirement not satisfied
+delay/v2-seq4194448          5846   Locktime requirement not satisfied
+tree/first                   1244   No error
+tree/old-A                   6475   Invalid SHRINCS signature
+tree/new-A                   6491   No error
+cap/0/0                       611   No error
+cap/0/1                       627   No error
+cap/0/2                       643   Script failed an OP_VERIFY operation
+cap/0/3                       643   Script failed an OP_VERIFY operation
+cap/0/4                      5840   Script failed an OP_VERIFY operation
+cap/1/0                       627   No error
+cap/1/1                       627   No error
+cap/1/2                       627   No error
+cap/1/3                       627   No error
+cap/1/4                      5840   Script failed an OP_VERIFY operation
+cap/B2/explicit               628   Script failed an OP_VERIFY operation
+Matched 84 cases, 39 accepted.
+Fixture digest 66b5a8201c7771f73937b1a6090a91e60d45378e6e0348937c62f1fe02a81d87
