@@ -1,0 +1,22 @@
+Worst total input witness bytes, then minimum worst L count. Cap 7000 per input.
+catalog     layout       before  one signed  complete    L counts
+composite   threshold      7747        7747     12976    (1, 1, 2)
+composite   pairs          7737       12934     12966    (1, 2, 2)
+separate    selectors      8101        8101     13330    (1, 1, 2)
+separate    pairs          7965       13162     13194    (1, 2, 2)
+separate    parity         7923        7923     13156    (1, 1, 2)
+separate    early          7858        7858     13306    (1, 1, 2)
+separate    any-first      7890        7890     13154    (1, 1, 2)
+model32     selectors      7911        7911     13140    (1, 1, 2)
+model32     pairs          7841       13038     13070    (1, 2, 2)
+model32     parity         7779        7779     13008    (1, 1, 2)
+model32     early          7742        7742     13165    (1, 1, 2)
+model32     any-first      7774        7774     13062    (1, 1, 2)
+One retained signature, relaxed lower bound and full-coverage witness
+composite     7747   7747   threshold
+separate      7858   7858   early
+model32       7742   7742   early
+Any designated first F signer, density lower bound and full-coverage witness
+composite     7747   7747   threshold
+separate      7890   7890   any-first
+model32       7774   7774   any-first

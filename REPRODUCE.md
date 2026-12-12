@@ -16,6 +16,8 @@ python3 -B -m checks.path_spends
 python3 -B -m checks.nested
 python3 -B -m checks.shared
 python3 -B -m checks.shared_spends
+python3 -B -m checks.uncertainty
+python3 -B -m checks.uncertain_spends
 python3 -B -m reference.vectors
 python3 -B checks/check.py
 python3 -B checks/planning.py
@@ -85,6 +87,18 @@ python3 -B -m checks.shared_spends "$run"
 ```
 
 The [runner](checks/shared_spends.py) uses a fresh disposable ledger for each scenario. It compares the selected proof to the test tree commitment, assembles each transaction with current quotes, retries it and checks the next decision against the remaining balances. Nine three-message schedules and two counter-order experiments of one and two spends give 30 transactions. For each size-constrained three-message schedule it checks infeasibility one byte below the chosen peak in the planner. The full reproduction compares the planner and interpreter transcripts automatically.
+
+## Uncertain requests
+
+`python3 -B -m checks.uncertainty` reproduces the [timing table and lower bounds](results/uncertainty.txt). The [independent schedule test](tests/test_uncertainty.py) tries seven executable layouts, 64 subsets of the six available uses, seven nonempty subsets of the three next pairs and three disclosure times. Those 9,408 comparisons include infeasible cases. Other tests check minimum peak, long-signature allowances, repeated leaf proofs and decisions with more than one level of uncertainty.
+
+Run `python3 -B -m checks.uncertain_spends` for placeholders. For real test signatures pass the completed build directory.
+
+```sh
+python3 -B -m checks.uncertain_spends "$run"
+```
+
+The [runner](checks/uncertain_spends.py) uses a fresh key set and ledger for each of 81 two-message trials. It fixes the required action before selecting the outcome. In the 39 trials with one early response it signs once, probes all three completions with that receipt, and checks the same bytes in the selected witness. The two transactions have different signing messages. The [recorded output](results/uncertain-spends.txt) groups totals by next pair. `A.F`, `B.F` and `C.F` designate the starter. `one` lets the planner choose. The full run compares both transcripts.
 
 ## Interpreter and callback checks
 

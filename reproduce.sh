@@ -16,6 +16,7 @@ run_reference_tests() {
     (cd "$root" && python3 -B -m unittest discover -s tests)
     (cd "$root" && python3 -B -m checks.paths) | diff -u "$root/results/paths.txt" -
     (cd "$root" && python3 -B -m checks.shared) | diff -u "$root/results/shared.txt" -
+    (cd "$root" && python3 -B -m checks.uncertainty) | diff -u "$root/results/uncertainty.txt" -
 }
 
 if [[ $# == 0 || ( $# == 1 && $1 == --models ) ]]; then
@@ -85,3 +86,5 @@ diff -u "$root/results/path-spends.txt" path-spends.txt
 diff -u "$root/results/nested.txt" nested.txt
 (cd "$root" && python3 -B -m checks.shared_spends "$run") | tee shared-spends.txt
 diff -u "$root/results/shared-spends.txt" shared-spends.txt
+(cd "$root" && python3 -B -m checks.uncertain_spends "$run") | tee uncertain-spends.txt
+diff -u "$root/results/uncertain-spends.txt" uncertain-spends.txt

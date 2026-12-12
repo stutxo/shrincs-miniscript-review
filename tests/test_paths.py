@@ -1,6 +1,7 @@
 """Check tree witnesses and independent lower bounds without trusting the optimizer."""
 
 from contextlib import redirect_stdout
+from functools import cache
 from io import StringIO
 from itertools import combinations, product
 import unittest
@@ -141,6 +142,57 @@ class PathTests(unittest.TestCase):
                         for s, d in paths.leaves(tree)
                     )
                 )
+
+    def test_one_early_signature_bounds(self):
+        # Independent of the four-leaf and density arguments in uncertainty-bounds.md.
+        # Enumerate every affordable opening. Cover the outstanding second witnesses
+        # using the least possible tree space, in units of 2**-128.
+        expected = {"composite": (7747, 7747), "separate": (7858, 7890), "model32": (7742, 7774)}
+        for family, targets in expected.items():
+            catalog = []
+            for shape in paths.catalog(family):
+                prices = []
+                for d in range(129):
+                    cost = wire_overhead(family, shape, d)
+                    if cost > max(targets) - 7433:
+                        break
+                    prices.append((cost, 1 << (128 - d)))
+                catalog.append((covered(family, shape), prices))
+
+            @cache
+            def cover(cap, pending):
+                if not pending:
+                    return 0
+                best = 1 << 129
+                for votes, prices in catalog:
+                    if pending[0] in votes:
+                        rest = tuple(p for p in pending if p not in votes)
+                        for price, weight in prices:
+                            if price <= cap:
+                                best = min(best, weight + cover(cap, rest))
+                return best
+
+            def fits(bound, any_first):
+                for votes, prices in catalog:
+                    if not {"FF-", "F-F"} <= votes:
+                        continue
+                    if any_first:
+                        groups = [("LF-", "L-F", "FL-", "F-L", "-FL", "-LF")]
+                    else:
+                        groups = [("LF-", "L-F", "-FL"), ("LF-", "L-F", "-LF")]
+                        if {"FL-", "F-L"} & votes:
+                            groups.append(("LF-", "L-F", "-FF"))
+                    for cost, weight in prices:
+                        cap = bound - 7433 - cost
+                        for group in groups:
+                            rest = tuple(p for p in group if cost > cap or p not in votes)
+                            if weight + cover(cap, rest) <= 1 << 128:
+                                return True
+                return False
+
+            for anyone, target in enumerate(targets):
+                self.assertFalse(fits(target - 1, anyone), (family, anyone))
+                self.assertTrue(fits(target, anyone), (family, anyone))
 
     def test_inventory_bounds(self):
         # Any assignment of plans to leaves gives a partition. Check every

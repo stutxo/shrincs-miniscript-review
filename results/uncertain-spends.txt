@@ -1,0 +1,29 @@
+catalog     layout       reveal      next AB   next AC   next BC   worst bytes   max L
+composite   threshold    before         7747      7747      7747          7747       1
+composite   threshold    A.F            7747      7747      7747          7747       1
+composite   threshold    B.F            7747      7747      7747          7747       1
+composite   threshold    C.F            7747      7747      7747          7747       1
+composite   threshold    complete      12976     12976      7747         12976       2
+composite   pairs        before         7737      7737      7737          7737       1
+composite   pairs        one            7737      7737     12934         12934       2
+composite   pairs        complete      12966      7737     12934         12966       2
+separate    selectors    before         8101      8101      8101          8101       1
+separate    selectors    one            8101      8101      8101          8101       1
+separate    selectors    complete      13330     13330      8101         13330       2
+separate    pairs        before         7965      7965      7965          7965       1
+separate    pairs        one            7965      7965     13162         13162       2
+separate    pairs        complete      13194      7965     13162         13194       2
+separate    parity       before         7923      7923      7923          7923       1
+separate    parity       one            7923      7923      7923          7923       1
+separate    parity       complete      13156     13156      7923         13156       2
+separate    early        before         7858      7858      7858          7858       1
+separate    early        A.F            7858      7858      7858          7858       1
+separate    early        B.F            8074      7858      8074          8074       1
+separate    early        C.F            7858      8074      7858          8074       1
+separate    early        complete      13306      7858     13306         13306       2
+separate    any-first    before         7890      7890      7890          7890       1
+separate    any-first    A.F            7890      7890      7890          7890       1
+separate    any-first    B.F            7890      7890      7890          7890       1
+separate    any-first    C.F            7890      7890      7890          7890       1
+separate    any-first    complete      13154     13154      7890         13154       2
+Hashcover verified 162 spends. All 39 early responses were retained byte for byte.

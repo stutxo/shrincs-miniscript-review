@@ -94,6 +94,8 @@ The second leaf costs 1,244 bytes first. It consumes C's only use and advances A
 
 ## The planning rule
 
+If the next request is still unknown, the [scenario planner](UNCERTAINTY.md) checks whether the same early commitments can serve every listed future. Here the whole sequence is known.
+
 For each distinct signing pool store the ordered F lengths or the remaining L count. Use the same pool index wherever those public bytes and mode recur. Keep one usage vector across all requests. A shared wallet allowance limits the sum of selected entries in this vector. One issuance counts toward every applicable allowance.
 
 1. For the next request, enumerate whole leaves and canonical satisfactions. Apply the request's allowed pools, locks, signature suffix and actual next lengths. Include the proof, script, empty items and all length prefixes in the witness calculation.
