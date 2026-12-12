@@ -12,7 +12,10 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import shrincs
+if sys.argv[2:] == ["--hashcover-test-signer"]:
+    from test_framework.crypto import shrincs
+else:
+    import shrincs
 import test_framework.script as op
 from test_framework.messages import COutPoint, CTransaction, CTxIn, CTxInWitness, CTxOut
 
@@ -203,9 +206,13 @@ def run(group):
 def main():
     if not __debug__:
         raise SystemExit("Run without -O.")
+    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--hashcover-test-signer"]):
+        raise SystemExit("Usage: transactions.py CHECK_TX [--hashcover-test-signer]")
     signer = Path(shrincs.__file__).read_bytes()
     blob = b"blob " + str(len(signer)).encode() + b"\0" + signer
-    assert hashlib.sha1(blob).hexdigest() == "414ed01cf03ab909cc4c3e1e248b890a33d9b04b"
+    expected_blob = ("9f2a9754d33ee195ee2c9d52cd2b8fb3a553c590" if sys.argv[2:]
+                     else "414ed01cf03ab909cc4c3e1e248b890a33d9b04b")
+    assert hashlib.sha1(blob).hexdigest() == expected_blob
     groups = ("single", "composite", "pairs", "delay", "leaves", "U3", "B2")
     with ProcessPoolExecutor(max_workers=6) as executor:
         rows = [row for group in executor.map(run, groups) for row in group]

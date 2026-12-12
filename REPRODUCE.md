@@ -1,5 +1,7 @@
 # Reproducing the checks
 
+The [supplementary review](REVIEW.md#reproduce-the-review) adds independent layout and cap checks, an alternate test signer, a new six-key policy and an optional regtest run. The original checks below still run without starting a node.
+
 The [recorded output](results/verification.txt) was generated on Linux x86-64 with Python 3.13.15, GCC 15.3, CMake 4.4.3, Ninja 1.13.2 and Lean 4.36.0. All test signing material is derived from public labels. These fixtures keep disposable counters in memory and must never hold funds.
 
 ## Standalone checks

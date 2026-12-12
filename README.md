@@ -6,6 +6,8 @@ How should a Bitcoin wallet choose a witness when signing can spend a finite res
 
 [Signing behavior](SIGNING.md) · [Proposed Miniscript design](DESIGN.md) · [Size and capacity derivations](ANALYSIS.md) · [Reproduce the results](REPRODUCE.md)
 
+**[Follow-up review](REVIEW.md)** · Includes a smaller six-key script, a scheduling example where L first preserves a later F spend, and actual block and relay checks on Hashcover regtest.
+
 > **Research only.** The opcode and P2MR rules used here are drafts. The Miniscript extensions are proposed syntax. All signing fixtures are public test data. Do not fund these examples.
 
 ## Why planning matters
@@ -30,9 +32,10 @@ The table gives serialized P2MR input witnesses in bytes. F uses the shortest si
 |---|---:|---:|---:|
 | Three composite keys in one leaf | 1,259 | 6,488 | 11,717 |
 | Six full keys with mode guards grouped by owner | 1,469 | 6,699 | 11,929 |
+| Six full keys selected by signature length within each owner | 1,436 | 6,665 | 11,894 |
 | Four balanced leaves with hypothetical 32-byte component keys | 1,275 | 6,504 | 11,733 |
 
-The first two rows were exercised with the draft interpreter. The third is a size model requiring independently specified verification schemes. Unbalanced trees can change which design wins. [The layout analysis](ANALYSIS.md#b-what-does-exposing-the-modes-cost) compares expected cost, worst-case cost, transaction rounding and correlated recovery.
+The first three rows were exercised with the draft interpreter and confirmed in [regtest blocks](results/regtest.txt). The node rejected all nine from its mempool. The last row is a size model requiring independently specified verification schemes. Unbalanced trees can change which design wins. [The layout analysis](ANALYSIS.md#b-what-does-exposing-the-modes-cost) compares expected cost, worst-case cost, transaction rounding and correlated recovery.
 
 **Choices across transactions can matter more than a few bytes per key.** In the [two-request example](DESIGN.md#why-cheapest-first-can-fail), spending the two cheapest stateful slots immediately forces a long signature next time. Planning both requests cuts the combined witnesses from 7,763 to 2,550 bytes.
 

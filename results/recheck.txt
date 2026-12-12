@@ -1,0 +1,15 @@
+Caps 5834 then 605: forced F first fails, voluntary L then F succeeds.
+6272 capped cases checked against independent mode enumeration.
+composite 4096 assignments, 364 patterns
+peak overhead and peak total 157 11717
+bytes 12 vertices match, correlated 0
+fee 12 vertices match, correlated -7/15
+split 531441 assignments, 3248 patterns
+peak overhead and peak total 173 11696
+bytes 12 vertices match, correlated -53/5
+fee 12 vertices match, correlated -13/5
+Both test signers match the original 84-case transcript.
+Threshold cases: 125 accepted: 12
+Threshold script: 327 witness FF/FL/LL: [1436, 6665, 11894]
+Single-key-pair script: 107 cases: 5 accepted: 2
+Fixture digest: 747afd1bb4c00fb9e32022510f3c7ae6652e7e7e7fdd1537dbd303db924b5933

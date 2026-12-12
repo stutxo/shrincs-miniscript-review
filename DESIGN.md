@@ -2,6 +2,8 @@
 
 **12 December 2026** · [Overview](README.md) · [Signing tests](SIGNING.md) · [Derivations](ANALYSIS.md) · [Test results](results/verification.txt) · [Reproduction](REPRODUCE.md) · [First pass](docs/first-pass.md)
 
+The [follow-up review](REVIEW.md) gives a smaller six-key construction and reports the separate node tests. This document retains the original guarded construction for comparison.
+
 **Recommendation.** Use one 48-byte SHRINCS public key per authority when either signing mode grants the same vote. Teach the planner that this check has two signed satisfactions with separate costs and budgets. Choose a mode guard for an enforceable delay or size constraint. Choose independent keys for different custodians or quorums. Keep verification, authorization and lifetime usage as separate questions.
 
 The largest improvement over the first pass concerns **when to sign**. One 2-of-3 example saves 16 bytes today by choosing the cheapest pair, then spends 5,229 extra bytes on the next request. Planning both first saves **5,213 bytes** and preserves a second spend under a 1,300-byte witness limit. The difference between reasonable key layouts is typically much smaller in these examples.
@@ -153,7 +155,7 @@ For two fresh 2-of-3 requests, A has four 564-byte F slots. B and C each have on
 
 For r identical fresh k-of-n requests with independent remaining counts `f_i,l_i`, any choice of quorum, and no further constraints, a complete schedule exists exactly when `Σ min(r,f_i+l_i) ≥ rk`. When feasible, the minimum L count is `max(0,rk − Σ min(r,f_i))`. [Lean proof](checks/Capacity.lean) · [Payload optimizer](checks/planning.py)
 
-When eligibility varies by input, [the batch planner](checks/batch.py) shares one unit of capacity between an owner's F and L choices for that input. It first maximizes F assignments and then admits L while allowing earlier assignments to move. [The cut argument](ANALYSIS.md#a-how-many-fresh-requests-can-finish) explains why this minimizes L and when a whole subset of requests can be short. Coupled leaves, uncertain state or order-dependent size restrictions need additional planning.
+When eligibility varies by input, [the batch planner](checks/batch.py) shares one unit of capacity between an owner's F and L choices for that input. It first maximizes F assignments and then admits L while allowing earlier assignments to move. [The cut argument](ANALYSIS.md#a-how-many-fresh-requests-can-finish) explains why this minimizes L and when a whole subset of requests can be short. Coupled leaves, uncertain state or order-dependent size restrictions need additional planning. When limits change, [the capped solver](checks/capped.py) tests both strict ordering and voluntary early L with trusted F state.
 
 ## 4. Confidence and limits
 

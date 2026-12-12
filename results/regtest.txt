@@ -1,0 +1,26 @@
+Hashcover f546324fd461e0794273c7cbe0f2c5e1cf1195ce
+feature_p2mr.py passed
+feature_checkshrincs.py passed
+
+regtest_review.py, timestamps and setup lines omitted
+Rows show construction, owners A/B/C, witness bytes, tx vbytes and mempool decision.
+composite FF- 1259 410 bad-witness-nonstandard
+composite FL- 6488 1717 bad-witness-nonstandard
+composite LL- 11717 3024 bad-witness-nonstandard
+accepted: composite three mode combinations
+guarded FF- 1469 462 bad-witness-nonstandard
+guarded FL- 6699 1770 bad-witness-nonstandard
+guarded LL- 11929 3077 bad-witness-nonstandard
+accepted: guarded three mode combinations
+selected FF- 1436 454 bad-witness-nonstandard
+selected FL- 6665 1761 bad-witness-nonstandard
+selected LL- 11894 3068 bad-witness-nonstandard
+accepted: selected three mode combinations
+accepted: F witness 605, F counter 1
+accepted: L witness 5834, F counter 1
+accepted: F witness 605, F counter 2
+accepted: F with relative lock disabled at age 1
+rejected: F, seq 144 at age 143
+rejected: L, seq 144 at age 143
+accepted: same F and L transactions at age 144
+Tests successful

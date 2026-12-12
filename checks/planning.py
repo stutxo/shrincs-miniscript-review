@@ -64,10 +64,11 @@ def schedule(profiles, k, r):
 
 @cache
 def by_round(profiles, k, limits):
-    """Independent optimum. Try every quorum, consuming its next F or L.
+    """Optimum under strict prefix consumption for each owner.
 
     The example limits bound total raw signature lengths per round. The
-    remaining bytes of each fixed k-of-n input are constant.
+    remaining bytes of each fixed k-of-n input are constant. For optional
+    L while F remains and changing caps use capped.optimum instead.
     """
     if not limits:
         return 0
