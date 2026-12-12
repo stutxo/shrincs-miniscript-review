@@ -1,0 +1,111 @@
+# Implementing SHRINCS leaves in Miniscript
+
+[Try the example](README.md#try-the-planner) · [Portable fixtures](vectors/README.md) · [Design rationale](DESIGN.md) · [Limits of the Hashcover tests](REVIEW.md)
+
+This is a proposed subset for [SHRINCS v0.2.0][shr], the pinned [opcode draft][ops] and [P2MR][mr]. The [Python compiler](reference/script.py) and [planner](reference/planner.py) are small enough to port independently. They accept synthetic public data, contain no signing operation and implement no consensus changes. Never fund these examples.
+
+## Start with one vote
+
+Implement `pk(shr(A))` first. A single 48-byte public key accepts either one stateful FXMSS signature (F) or one stateless SLH-DSA signature (L). The witness contains **one** of these. Putting both on the stack fails cleanstack in `pk/both`. Keep the following data separate.
+
+| Data | Where it belongs | Example |
+|---|---|---|
+| Verifier and public bytes | Typed key in the expression | SHRINCS, 48 bytes |
+| Which modes may satisfy a check | Compiled fragment | Both for `pk`, F only for `pk_f` |
+| Who counts as one vote | Wallet policy | A and RA occupy the same threshold position |
+| Lifetime limits and next available sizes | Authoritative signer, by material and mode | UXMSS(3) offers 548, 564, 580, 580 bytes in order |
+| Fresh issuance | One selected plan | `{A.F: 1, B.L: 1}`, or just `{B.L: 1}` if A is cached |
+| Execution charge | Every nonempty check, including cache hits | 75 for F, 750 for L |
+
+A number of signatures remaining is useful as a signer quote. It is unsafe as a static Miniscript type property. The same material can appear in multiple outputs and off-chain requests. A 564-byte cap can exclude the next F even with two slots left. A wallet can identify each pool by an opaque signer identifier and a mode. Resolve aliases across descriptors before adding usage counts. Only the signer can establish the state of that pool.
+
+### Minimal port into an existing implementation
+
+The code locations below refer to Hashcover `f546324`. Keep existing Bitcoin descriptor meanings stable.
+
+1. **Gate the context.** Introduce an explicit draft context and typed key provider. The pinned [descriptor adapter][desc] resolves integer key references through ordinary public keys. Carry SHRINCS bytes in a separate variant. Reject unrecognized combinations of key, verifier, opcode and context. In particular, a nonzero 32-byte key selects draft unknown-key semantics. The [32-byte comparisons](ANALYSIS.md#b-what-does-exposing-the-modes-cost) require new schemes.
+2. **Parse and emit.** Extend [fragment and context handling][frag], the type and length tables in [miniscript.cpp][types], text parsing, script production and recognition together. Preserve exact key order and minimal pushes. Compare all 16 compiled byte strings and leaf hashes against [leaves.json](vectors/leaves.json). Require byte-for-byte re-emission from any reverse parser. Ownership and usage metadata cannot be recovered from Script.
+3. **Measure.** Replace fixed Schnorr assumptions in [size accounting][size] with verifier-specific bounds. Track peak stack, element sizes, conditional locks and validation cost for each alternative. Preserve the other [BIP 379][ms] checks. Test both CompactSize boundaries below.
+4. **Plan using quotes.** Implement a side-effect-free counterpart to [ProduceInput][produce]. Pass eligible modes, slots, exact sizes and verified cache entries. Return a template and a list of prospective requests. Compare against [plans.json](vectors/plans.json) before connecting a signer.
+5. **Integrate deliberately.** The pinned [wallet adapter][wallet] lacks P2MR signing. Give final issuance a separate operation. Verify the resulting bytes and transaction with the intended flags. Run [the adapter](vectors/README.md#replay-with-the-draft-interpreter) against all 214 cases. Then test durable state, PSBT handling, chain maturity and relay independently.
+
+## Fragment contract
+
+The notation below is local to this repo. `K` stands for `shr(label)` and `P` for its minimal push `30 || public_key` in hex. Labels and owner IDs match `[A-Za-z][A-Za-z0-9_]*`. Numbers are canonical positive decimal. The reference parser accepts no whitespace. The registry maps a label to exactly `hex` (96 hex characters) and `owner` (a vote ID). Every referenced key must have distinct bytes. Each vote has a distinct owner, and two keys in the same vote must share that ID. This is a local policy check. Honest metadata and independent custody require separate verification.
+
+Use `C` = `CHECKSHRINCS` (`d2`), `V` = `CHECKSHRINCSVERIFY` (`d3`) and `A+` = `CHECKSHRINCSADD` (`d4`). Numbers in angle brackets are minimally pushed Script numbers. `<5777>` is `02 91 16`. Script names omit `OP_`. CSV means `CHECKSEQUENCEVERIFY`.
+
+| One-item terminal X | Script | Signed alternatives |
+|---|---|---|
+| `pk(K)` | `P C` | F, L |
+| `pk_f(K)` | `SIZE <5777> LESSTHAN VERIFY P C` | F |
+| `pk_l(K)` | `SIZE 1 <5777> WITHIN NOT VERIFY P C` | L |
+| `pk_cap(K,b)` | `SIZE <b> LESSTHANOREQUAL VERIFY P C` | Complete element length ≤ b, 548…5778 |
+| `pk_later(K,t)` | `SIZE <5777> GREATERTHANOREQUAL IF <t> CSV DROP ENDIF P C` | F, or L with a block delay t, 1…65535 |
+| `pk_by_mode(K,R)` | `SIZE <5777> LESSTHAN IF P ELSE P_R ENDIF C` | F under K, L under R |
+
+For these terminals propose **B** with `o n d u` and `s e` under the [Miniscript signature assumptions][ms]. Each consumes one item. A satisfaction needs a nonempty signature and leaves exactly 1. The unique unsigned dissatisfaction is the empty vector ε, which leaves false. Every guard preserves ε. Invalid nonempty signatures abort. A length check alone cannot validate a signature. The verifier enforces the encoding and key. The two eligible signed choices do not establish signature uniqueness or prove cryptographic security.
+
+| Other supported shapes | Type and compilation rule | Canonical arguments, bottom to top |
+|---|---|---|
+| `v:pk(K)` within `and_v` | V, emit `P V` | One signature, no dissatisfaction |
+| `Y = or_d(pk_f(K),pk_l(R))` | Bdu, emit F child, `IFDUP NOTIF`, L child, `ENDIF` | F uses `[F]`, L uses `[L,ε]`, false uses `[ε,ε]` |
+| `multi_a(k,K1,…,Kn)` | Bdu, `P1 C P2 A+ … Pn A+ <k> NUMEQUAL` | Reverse key order, exactly k signatures and ε elsewhere |
+| `thresh(k,X1,s:X2,…,s:Xn)` | Bdu, `s:` uses `SWAP` on a Bo child | Reverse child order, exactly k satisfied children |
+| `thresh(k,Y1,a:Y2,…,a:Yn)` | Bdu, `a:` uses `TOALTSTACK … FROMALTSTACK` | Reverse the groups, preserve order inside each Y |
+| `and_v(v:pk(K),Z)` | Concatenate the V child and Z, which is X, Y or `older(t)` | Arguments of Z followed by K's signature. `older` needs none and emits `<t> CSV` |
+
+For `thresh` the first child must be Bdu and later children Wdu. Append `ADD` after every later wrapped child, then `<k> EQUAL`. The variable argument count of Y rules out `s:`. The reference restricts thresholds to one family at a time. Require `1 ≤ k ≤ n`. It limits `multi_a` to 999 keys and conservatively reserves three transient stack positions beyond the maximum argument count for `thresh`. These subset restrictions leave general descriptor parsing, reverse parsing, type inference and arbitrary recursion open.
+
+### Timelocks are per path
+
+For block CSV require version ≥ 2, sequence bits 31 and 22 clear and the low 16 bits ≥ t. Attach that constraint only to the L satisfaction of `pk_later`. Treat it as a possible relative height lock during compositional timelock checks. `older` requires it on every path through that fragment. Track [BIP 68][b68] separately for the whole input. The [node tests](results/regtest.txt) confirm that sequence 144 delays F too, even if the guard skipped [CSV][csv]. A plan does not check chain age.
+
+## Plan one input
+
+`plan(request)` accepts the structure in [mixed.json](examples/mixed.json). The request contains public `keys`, an `expression`, a `context` and a list of `offers`. Optionally set `max_witness_bytes` for this input. Malformed inputs raise `ValueError`. Unsatisfied constraints return `unavailable` with no fresh requests.
+
+- `context` supplies the caller-computed 32-byte lowercase hex `digest`, unsigned 32-bit transaction `version` and input `sequence`, P2MR tree `depth` (0…128) and `hash_type` (0 for DEFAULT or 1 for ALL). Use a single hash type for this subset. The caller must establish that the digest, leaf, prevouts and transaction agree. The fixture checker independently recomputes the digest for its fixed transaction shape.
+- An offer contains `key`, `mode`, total element `length` and either `remaining` or `cached_for`. Positive remaining capacity authorizes consideration for one new use. An absent or zero offer supplies none. Omit F when state is uncertain. The reference accepts unsigned 64-bit F counts and limits L quotes to the draft's 2⁴⁰ lifetime budget. Apply the actual remaining budget and any stricter operational limits before quoting. No fallback is inferred from exhaustion.
+- `cached_for` names a digest for an already verified response under that key and mode. An exact match supplies a zero-issuance choice with full witness bytes and execution cost. A stale entry is ineligible. Supply at most one fresh quote and one cache entry per key and mode. The planner receives no signature bytes and cannot authenticate a cache claim.
+- `encoding_range` gives the smallest and largest canonical witnesses for the context and script, before filtering by offers or the input budget. Its endpoints allow all draft encodings consistent with those constraints. A particular key's profile may attain neither. A null range means no legal encoding in that context.
+- `planned` describes a template. `arguments` are in witness order, with `null` for ε. `votes` are in script order. `fresh_requests` identify the signatures still needed, and `uses` counts them per key and mode. Never treat the template as authority to issue.
+
+The example chooses `FL-`. The shortest encoding permitted by the script is 1,259 bytes. The cheapest one currently offered is **6,488 bytes**. The largest encoding for this context is 11,717. Lowering the limit by a byte makes the request unavailable. Allowing C one fresh 548-byte F gives `F-F` at 1,259. These choices leave every input quote unchanged.
+
+### Cost and selection
+
+For F, the indicator byte b implies depth `d = 255 − b` in 1…255. Its raw size is `531 + ceil(min(d,64)/8) + 16d`. For L, b is 255 and the raw size is 5,777. A nondefault hash type adds one byte. An explicit zero suffix is invalid. A fee estimator covering both settings must include the possible suffix. Use the [pinned draft rules][ops] for the 0x03 signing extension and the `bitcoin/tapscript` verification context.
+
+Let `p(n)` be the number of bytes to encode n as CompactSize. For m arguments, script S, and control length `c = 1 + 32 × depth`, with no annex, compute
+
+```text
+W = p(m+2) + sum(p(len(arg)) + len(arg)) + p(len(S)) + len(S) + p(c) + c
+validation charge = 75 × F votes + 750 × L votes
+validation allowance = 50 + W
+```
+
+An empty item costs one byte. A nonempty item here costs its length plus three. Depth 7 to 8 adds 34 bytes. Going from 250 to 251 arguments adds two bytes to the item-count prefix alone. Check total transaction weight and actual fees after assembling all inputs.
+
+For this restricted grammar, start from the all-empty argument cost and pick the cheapest permitted option per owner. Replacing ε costs `length + 2` extra. For a paired F subtract one more byte because it also removes the second ε. Select the k smallest increments, breaking ties by fewer fresh uses then earlier slot. A paired F always costs less than a paired L and can only reduce the count prefix. Thus a count boundary cannot reverse their order. Taking the largest increments instead gives the upper encoding bound. The all-empty baseline is accounting only, including on paths where a signature is mandatory.
+
+This argument uses independent owners and a single fixed leaf. For multiple inputs or future requests retain alternatives with their entire usage vectors. The [two-request counterexample](DESIGN.md#why-cheapest-first-can-fail), [flow model](checks/batch.py) and [changing caps](REVIEW.md#one-correction-to-the-planning-model) show where local minimization stops working.
+
+## Before connecting a signer
+
+Recompute and authorize the exact message, modes and fee ceiling. Revalidate opaque quote tokens at the signer under exclusive access. Commit the F state advance durably before signing. Treat uncertain outcomes as consumed. Require explicit approval for an intentional partial PSBT contribution, and never request signatures for branches just to compare costs. Check returned modes, lengths and signatures against the plan. A different leaf or sequence can invalidate existing responses. A changed fee can do the same. Replan without refunding earlier slots.
+
+Test concurrent quotes for the last slot, retry after a lost response, crash after durable advance, restore without a trusted counter, stale cache entries and both sides of each cap. The [callback evidence](SIGNING.md) motivates these tests. The prototype does not implement a wallet, persistent state, distributed reservations, PSBT encoding, relay policy or an independent cryptographic verifier.
+
+[shr]: https://github.com/SHRINCS/bips/blob/7bfbd444c4dd8b3899413509b4c0fec5a5c3a1de/bip-XXXX.md
+[ops]: https://github.com/bitcoin-hashcover/bips/blob/a38ff544a5ccfe96fea45fcbaf6b53d0b0e5ddbd/bip-checkshrincs.md#specification
+[mr]: https://bips.dev/360/
+[ms]: https://bips.dev/379/#type-system
+[b68]: https://bips.dev/68/
+[csv]: https://bips.dev/112/
+[desc]: https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/src/script/descriptor.cpp#L1555-L1596
+[frag]: https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/src/script/miniscript.h#L213-L264
+[types]: https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/src/script/miniscript.cpp#L39-L53
+[size]: https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/src/script/miniscript.h#L1193-L1219
+[produce]: https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/src/script/miniscript.h#L1247-L1293
+[wallet]: https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/src/script/sign.cpp#L661-L665

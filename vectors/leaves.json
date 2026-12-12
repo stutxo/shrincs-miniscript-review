@@ -1,0 +1,242 @@
+{
+  "cap-0": {
+    "expression": "pk_cap(shr(A),564)",
+    "keys": {
+      "A": {
+        "hex": "016b31cccd841c97ca68c7bb0f79c3de8496a8c5e98ee1748df9eab92d417893b6bc94ef43720da095c705f75959ec89",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "959932cb3a0d0323fa3a9a66aaffe515e736ac5e11037f4eb3452e5ebe60cead",
+    "script_hex": "82023402a16930016b31cccd841c97ca68c7bb0f79c3de8496a8c5e98ee1748df9eab92d417893b6bc94ef43720da095c705f75959ec89d2"
+  },
+  "cap-1": {
+    "expression": "pk_cap(shr(A),564)",
+    "keys": {
+      "A": {
+        "hex": "e7df18bb1cf64d543b2875eed6a83bc367f09c250023727d4885d8eecc84704f3ea2028f74eace39adcee23a268b6b1b",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "5bf96ba08a0ccc7175050112a74594bcafd4f8c72d19c1956a721f90ef814ed9",
+    "script_hex": "82023402a16930e7df18bb1cf64d543b2875eed6a83bc367f09c250023727d4885d8eecc84704f3ea2028f74eace39adcee23a268b6b1bd2"
+  },
+  "cap-B2": {
+    "expression": "pk_cap(shr(A),564)",
+    "keys": {
+      "A": {
+        "hex": "f2b2636efbbf88259a6817270ac7c453f263e88e3bdffaa9024e9ecd3ba9d0b3ff786486fbc007a8f6a1cbba6bffd9ff",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "d413becc9c5ef5997bba48c7d316583d51212e857faf6dea5d6b2d0c66f11b54",
+    "script_hex": "82023402a16930f2b2636efbbf88259a6817270ac7c453f263e88e3bdffaa9024e9ecd3ba9d0b3ff786486fbc007a8f6a1cbba6bffd9ffd2"
+  },
+  "composite": {
+    "expression": "multi_a(2,shr(A),shr(B),shr(C))",
+    "keys": {
+      "A": {
+        "hex": "b30696d7169bf7e76f0af6690d4b26940fd5083711bf0065810eb1ab7678ec6a62eebcbf54598cfeb656e650a4ef66f4",
+        "owner": "A"
+      },
+      "B": {
+        "hex": "fa222979a013bc4cb022c3b38e56d8aa1e6c56fdd9f6243216ea79fb04149d755ae06bcda655d3070ee3b542b86b0e5e",
+        "owner": "B"
+      },
+      "C": {
+        "hex": "7ecd92d92f983595d40ebfa00c7c98dee68e1db960fb06a5483e2cd3a965548f009fe95fce22e04132cc86375cff26ce",
+        "owner": "C"
+      }
+    },
+    "leaf_hash": "a4023b312db37008ae617d3a19b02bf260e9d4e48815fce700bbb7317d443d05",
+    "script_hex": "30b30696d7169bf7e76f0af6690d4b26940fd5083711bf0065810eb1ab7678ec6a62eebcbf54598cfeb656e650a4ef66f4d230fa222979a013bc4cb022c3b38e56d8aa1e6c56fdd9f6243216ea79fb04149d755ae06bcda655d3070ee3b542b86b0e5ed4307ecd92d92f983595d40ebfa00c7c98dee68e1db960fb06a5483e2cd3a965548f009fe95fce22e04132cc86375cff26ced4529c"
+  },
+  "delay": {
+    "expression": "and_v(v:pk(shr(A)),pk_later(shr(B),144))",
+    "keys": {
+      "A": {
+        "hex": "a1f4d6e04b73872a39679a48ae446216d264f95c7906ff0be13ea5e7afafc37b8fa8e81b04d5d2dd9bcb2ad553db5a5e",
+        "owner": "A"
+      },
+      "B": {
+        "hex": "77d165f851374c04011aaf88b7263b61bc41b37d5a336e0926dbb2e4014ce7f2356ae28bf6dade9b8ce605f430b2b56b",
+        "owner": "B"
+      }
+    },
+    "leaf_hash": "ef54bfaede1c29c2d0436a492d1d516015bc763fa752e5c350df5a325d1e4f59",
+    "script_hex": "30a1f4d6e04b73872a39679a48ae446216d264f95c7906ff0be13ea5e7afafc37b8fa8e81b04d5d2dd9bcb2ad553db5a5ed382029116a263029000b275683077d165f851374c04011aaf88b7263b61bc41b37d5a336e0926dbb2e4014ce7f2356ae28bf6dade9b8ce605f430b2b56bd2"
+  },
+  "pairs": {
+    "expression": "thresh(2,or_d(pk_f(shr(A)),pk_l(shr(RA))),a:or_d(pk_f(shr(B)),pk_l(shr(RB))),a:or_d(pk_f(shr(C)),pk_l(shr(RC))))",
+    "keys": {
+      "A": {
+        "hex": "5d47352c6b60842f19f9fe8934363cc1be5e7c89387028c1c8bfb572e23e68478bbba6e3d7a0ac229069c432edc18938",
+        "owner": "A"
+      },
+      "B": {
+        "hex": "608d1c0fd1afa7c5c1e3acf36796ee0875e24bcbf63e9325303e2726d0a9a23981bbc4d8b707fc485933c8f8b34c3ce9",
+        "owner": "B"
+      },
+      "C": {
+        "hex": "f55ebbf4d061a2a41fe073d366cafc5b7ed66daa493ba9c89cc7b69230f4991082953a4d17fc44758037ca10fef1bf6d",
+        "owner": "C"
+      },
+      "RA": {
+        "hex": "04469e2235169bd388e0d03433198d42c5705bf5f6d4bfcac26660fc97e3a7010670eef7bb31079855cb0215f748c3fd",
+        "owner": "A"
+      },
+      "RB": {
+        "hex": "d2f89d5f987b2540c0cb0f0f0f76e54eb911e09478291b3b3ab6a30bb69dd73c0ed6c34146ee85bf2824c6cc40a68248",
+        "owner": "B"
+      },
+      "RC": {
+        "hex": "a17736009c02f93c69b9f0cd9b1eec7b60fad3bbd39e804864ad5413682b51684fd1da97864fe3126cf1e0dbe14dfe10",
+        "owner": "C"
+      }
+    },
+    "leaf_hash": "d4436aa40d6de677add0619be5f279747d348ad17b2da016e49cca42fce0435d",
+    "script_hex": "820291169f69305d47352c6b60842f19f9fe8934363cc1be5e7c89387028c1c8bfb572e23e68478bbba6e3d7a0ac229069c432edc18938d273648251029116a591693004469e2235169bd388e0d03433198d42c5705bf5f6d4bfcac26660fc97e3a7010670eef7bb31079855cb0215f748c3fdd2686b820291169f6930608d1c0fd1afa7c5c1e3acf36796ee0875e24bcbf63e9325303e2726d0a9a23981bbc4d8b707fc485933c8f8b34c3ce9d273648251029116a5916930d2f89d5f987b2540c0cb0f0f0f76e54eb911e09478291b3b3ab6a30bb69dd73c0ed6c34146ee85bf2824c6cc40a68248d2686c936b820291169f6930f55ebbf4d061a2a41fe073d366cafc5b7ed66daa493ba9c89cc7b69230f4991082953a4d17fc44758037ca10fef1bf6dd273648251029116a5916930a17736009c02f93c69b9f0cd9b1eec7b60fad3bbd39e804864ad5413682b51684fd1da97864fe3126cf1e0dbe14dfe10d2686c935287"
+  },
+  "pk_f": {
+    "expression": "pk_f(shr(A))",
+    "keys": {
+      "A": {
+        "hex": "c54d1ee35651e53fa1b9c21194e0ba5173b41ef24415ae2e30c4d1ad8fa2c0800b727a83acb9214c293b9937226d5805",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "61491ea1f64abdf02d3def1c680aa177024d2333f62d4ed2817e3b792493d00b",
+    "script_hex": "820291169f6930c54d1ee35651e53fa1b9c21194e0ba5173b41ef24415ae2e30c4d1ad8fa2c0800b727a83acb9214c293b9937226d5805d2"
+  },
+  "pk_l": {
+    "expression": "pk_l(shr(A))",
+    "keys": {
+      "A": {
+        "hex": "93fc10d7211c8903b7825c11c0bc1452fc56ec6ced8e20969f311a5c34b4127ccf41ad44c9376fc5c90871b3a159ffa2",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "962ae8b7e0bfac083b2d3ffd7672ff829f3814faefad81ab5e7f3a049fbbf8a4",
+    "script_hex": "8251029116a591693093fc10d7211c8903b7825c11c0bc1452fc56ec6ced8e20969f311a5c34b4127ccf41ad44c9376fc5c90871b3a159ffa2d2"
+  },
+  "select-one": {
+    "expression": "pk_by_mode(shr(A),shr(RA))",
+    "keys": {
+      "A": {
+        "hex": "0a6dfe80fd05b0a6c830be8a690ade0fd84dc3bae24ab4a5675d8e8cd9034aaf3de245f351f2b435dc1ece714237dd81",
+        "owner": "A"
+      },
+      "RA": {
+        "hex": "8666ab1294b2050732dbba82526b065fba0e406c13f9b7d49cc618fa24e6723f9f7f1e6cf205209f04d6e2b50c4524e6",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "fbd1f5060063b4e22dd344964e8491bd8f9f4305ea37b51d3b863ee214222111",
+    "script_hex": "820291169f63300a6dfe80fd05b0a6c830be8a690ade0fd84dc3bae24ab4a5675d8e8cd9034aaf3de245f351f2b435dc1ece714237dd8167308666ab1294b2050732dbba82526b065fba0e406c13f9b7d49cc618fa24e6723f9f7f1e6cf205209f04d6e2b50c4524e668d2"
+  },
+  "selected": {
+    "expression": "thresh(2,pk_by_mode(shr(A),shr(RA)),s:pk_by_mode(shr(B),shr(RB)),s:pk_by_mode(shr(C),shr(RC)))",
+    "keys": {
+      "A": {
+        "hex": "2b99adc23812a0bbfde95bad9c64cde45252e18ea6c7bb71b98f072205b6825e6d2a2ef7f093cceb7cc10e4e3f1f2b6c",
+        "owner": "A"
+      },
+      "B": {
+        "hex": "de63af8e77e699cbb2df33c2b65ee383b59d6c2f866bd8634e4a916a321055dd6e76d8442d4513f993e6abcc7af66f91",
+        "owner": "B"
+      },
+      "C": {
+        "hex": "97c0fdf952931424a57e3153306260e281d266c7716ab06eb566631a304f493ffe584b44ccb5f9bbeaed1227e130de8a",
+        "owner": "C"
+      },
+      "RA": {
+        "hex": "ca5ae834c33007d0d1315057f98ca22aeda5f3925d6e34734d3a46ef7911df4a78186d2830f63d9923c9161db1df1528",
+        "owner": "A"
+      },
+      "RB": {
+        "hex": "799d84054954e88f3d375c255e71a434395a97687ebbbe891acc1c7855184149228c1a85d9890833b673fa7e17efaca4",
+        "owner": "B"
+      },
+      "RC": {
+        "hex": "21574d5804774824b9683b5a0952c9bac6a71a0e890a5feedad8142174b7742f559974381cf2e1cec2417bc097a57a0a",
+        "owner": "C"
+      }
+    },
+    "leaf_hash": "c45f861845209c7aedb766371cb523b4bbc519c16c319a5b7fc69abc6a9e0ecd",
+    "script_hex": "820291169f63302b99adc23812a0bbfde95bad9c64cde45252e18ea6c7bb71b98f072205b6825e6d2a2ef7f093cceb7cc10e4e3f1f2b6c6730ca5ae834c33007d0d1315057f98ca22aeda5f3925d6e34734d3a46ef7911df4a78186d2830f63d9923c9161db1df152868d27c820291169f6330de63af8e77e699cbb2df33c2b65ee383b59d6c2f866bd8634e4a916a321055dd6e76d8442d4513f993e6abcc7af66f916730799d84054954e88f3d375c255e71a434395a97687ebbbe891acc1c7855184149228c1a85d9890833b673fa7e17efaca468d2937c820291169f633097c0fdf952931424a57e3153306260e281d266c7716ab06eb566631a304f493ffe584b44ccb5f9bbeaed1227e130de8a673021574d5804774824b9683b5a0952c9bac6a71a0e890a5feedad8142174b7742f559974381cf2e1cec2417bc097a57a0a68d2935287"
+  },
+  "single": {
+    "expression": "pk(shr(A))",
+    "keys": {
+      "A": {
+        "hex": "2458f27d31e1753a063419328ea2fb99a038ea5c50622c08b3bed14c26a822e677dd4a10a0fd2b67344ee84ab1fa39a5",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "a13766dac14f06e2db5f3d38f8c1676a198e19c855fb92be428e5b4a90c5cdba",
+    "script_hex": "302458f27d31e1753a063419328ea2fb99a038ea5c50622c08b3bed14c26a822e677dd4a10a0fd2b67344ee84ab1fa39a5d2"
+  },
+  "tree-F": {
+    "expression": "and_v(v:pk(shr(A)),pk_f(shr(B)))",
+    "keys": {
+      "A": {
+        "hex": "6b32f066fb1334e53180ad7844888436b766335de447c5690d92447a4e57bcf04054fb0dc08e0a843533607cbb22629e",
+        "owner": "A"
+      },
+      "B": {
+        "hex": "82d931d58ccf7d652368e679d7fd7c31fb1a7f691c8db2b07ed994da98f53e928010584628266e1680209213e692a351",
+        "owner": "B"
+      }
+    },
+    "leaf_hash": "2d1dbdeed33ace34abfe5ab8ed614c81f5766a7ba126404d8cbc4445ba69c567",
+    "script_hex": "306b32f066fb1334e53180ad7844888436b766335de447c5690d92447a4e57bcf04054fb0dc08e0a843533607cbb22629ed3820291169f693082d931d58ccf7d652368e679d7fd7c31fb1a7f691c8db2b07ed994da98f53e928010584628266e1680209213e692a351d2"
+  },
+  "tree-L": {
+    "expression": "and_v(v:pk(shr(A)),pk_l(shr(B)))",
+    "keys": {
+      "A": {
+        "hex": "6b32f066fb1334e53180ad7844888436b766335de447c5690d92447a4e57bcf04054fb0dc08e0a843533607cbb22629e",
+        "owner": "A"
+      },
+      "B": {
+        "hex": "82d931d58ccf7d652368e679d7fd7c31fb1a7f691c8db2b07ed994da98f53e928010584628266e1680209213e692a351",
+        "owner": "B"
+      }
+    },
+    "leaf_hash": "11f4f006518735ade580fcc536c00d2ec95d641661bd3e13d8d5117457a3dee2",
+    "script_hex": "306b32f066fb1334e53180ad7844888436b766335de447c5690d92447a4e57bcf04054fb0dc08e0a843533607cbb22629ed38251029116a591693082d931d58ccf7d652368e679d7fd7c31fb1a7f691c8db2b07ed994da98f53e928010584628266e1680209213e692a351d2"
+  },
+  "v1-seq144": {
+    "expression": "pk_later(shr(A),144)",
+    "keys": {
+      "A": {
+        "hex": "6c0761f217831a921ce7f9b6cd58c4d41f959cdfb59aec1b169c693d731429203be9e63fc3cedd080a5a64c4e38b4209",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "e9a50fc95e4117dd0af690845c889399f9bfbeb6cdfeb714885f81493a0a5a08",
+    "script_hex": "82029116a263029000b27568306c0761f217831a921ce7f9b6cd58c4d41f959cdfb59aec1b169c693d731429203be9e63fc3cedd080a5a64c4e38b4209d2"
+  },
+  "v2-seq143": {
+    "expression": "pk_later(shr(A),144)",
+    "keys": {
+      "A": {
+        "hex": "80b1ed6ea33daade81e0a57ae9332f094ea6dc82b76a5d6a8f908d6969ca1d6e7682d513b4b4b0084fc2a2d6a827db08",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "e2b1dc8bd3e45ea554936284b34f5036b488104d7c3c6a5ea399e1a36a5397e3",
+    "script_hex": "82029116a263029000b275683080b1ed6ea33daade81e0a57ae9332f094ea6dc82b76a5d6a8f908d6969ca1d6e7682d513b4b4b0084fc2a2d6a827db08d2"
+  },
+  "v2-seq4194448": {
+    "expression": "pk_later(shr(A),144)",
+    "keys": {
+      "A": {
+        "hex": "f2f045419a402f2a13dff5bf75ecfa5150c0bdb59bf1f7704468bedd1ef147f02adc1ba03b725395265fcf09248c6fbe",
+        "owner": "A"
+      }
+    },
+    "leaf_hash": "bc8f14136d00d0c66917ba6771d402cf164c71940238cba28e9d0240dbb8ba51",
+    "script_hex": "82029116a263029000b2756830f2f045419a402f2a13dff5bf75ecfa5150c0bdb59bf1f7704468bedd1ef147f02adc1ba03b725395265fcf09248c6fbed2"
+  }
+}

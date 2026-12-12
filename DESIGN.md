@@ -163,7 +163,7 @@ The [transcript](results/verification.txt) records **84** synthetic script check
 
 The signed and dissatisfaction properties concern [Miniscript's threat model][mal]. A valid signature in either mode authorizes H. Security depends on both modes and correct handling of F state. An authorized signer can choose a larger mode unless Script restricts it. The [security draft, Definition 4.15][proof], addresses fresh-message forgery. It does not establish uniqueness on an already signed message. Recovery by L cannot undo previous state reuse.
 
-This work leaves cryptographic security proofs, independent component specifications, deployment, relay policy and durable signer integration open. The next implementation milestone is a side-effect-free planner tested against the above vectors and a signer with crash, concurrency and restoration tests. The initial compiler can support the 48-byte verifier and the guards without introducing new cryptographic key types.
+The [reference implementation](IMPLEMENTATION.md) now compiles a subset of these expressions and plans a single leaf without signing. The [test vectors](vectors/README.md) separate wire verification from planner decisions. Open work includes cryptographic assurance, independent component specifications, deployment, relay policy and a durable signer with crash, concurrency and restoration tests.
 
 [spec]: https://github.com/SHRINCS/bips/blob/7bfbd444c4dd8b3899413509b4c0fec5a5c3a1de/bip-XXXX.md#overview
 [op]: https://github.com/bitcoin-hashcover/bips/blob/a38ff544a5ccfe96fea45fcbaf6b53d0b0e5ddbd/bip-checkshrincs.md#specification

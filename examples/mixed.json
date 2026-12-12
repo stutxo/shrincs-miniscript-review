@@ -1,0 +1,45 @@
+{
+  "expression": "multi_a(2,shr(A),shr(B),shr(C))",
+  "keys": {
+    "A": {
+      "hex": "b30696d7169bf7e76f0af6690d4b26940fd5083711bf0065810eb1ab7678ec6a62eebcbf54598cfeb656e650a4ef66f4",
+      "owner": "A"
+    },
+    "B": {
+      "hex": "fa222979a013bc4cb022c3b38e56d8aa1e6c56fdd9f6243216ea79fb04149d755ae06bcda655d3070ee3b542b86b0e5e",
+      "owner": "B"
+    },
+    "C": {
+      "hex": "7ecd92d92f983595d40ebfa00c7c98dee68e1db960fb06a5483e2cd3a965548f009fe95fce22e04132cc86375cff26ce",
+      "owner": "C"
+    }
+  },
+  "context": {
+    "digest": "1d56073bc85c7c04815dbbec8c0ebe012fae77f92b0f7d8081f35a69443621c2",
+    "version": 2,
+    "sequence": 4294967293,
+    "hash_type": 0,
+    "depth": 0
+  },
+  "offers": [
+    {
+      "key": "A",
+      "mode": "F",
+      "length": 548,
+      "remaining": 1
+    },
+    {
+      "key": "B",
+      "mode": "L",
+      "length": 5777,
+      "remaining": 1
+    },
+    {
+      "key": "C",
+      "mode": "F",
+      "length": 548,
+      "remaining": 0
+    }
+  ],
+  "max_witness_bytes": 6488
+}

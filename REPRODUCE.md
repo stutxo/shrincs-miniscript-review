@@ -6,9 +6,11 @@ The [recorded output](results/verification.txt) was generated on Linux x86-64 wi
 
 ## Standalone checks
 
-From the repository root, run `./reproduce.sh` with Bash, Python 3.10 or newer and standard Unix tools to run the size and scheduling checks and compare them with the transcript. This mode needs no external sources. For an individual check or the optional proof, use the corresponding command below. [Capacity.lean](checks/Capacity.lean) uses Lean's standard library.
+From the repository root, run `./reproduce.sh` with Bash, Python 3.10 or newer and standard Unix tools. This runs the offline compiler and planner tests, then compares the size and scheduling checks with the transcript. This mode needs no external sources. For an individual check or the optional proof, use the corresponding command below. [Capacity.lean](checks/Capacity.lean) uses Lean's standard library.
 
 ```sh
+python3 -B -m unittest discover -s tests
+python3 -B -m reference.vectors
 python3 -B checks/check.py
 python3 -B checks/planning.py
 python3 -B checks/batch.py
@@ -24,7 +26,7 @@ lean checks/Capacity.lean
 
 ## Interpreter and callback checks
 
-The full run builds the interpreter, runs both callback harnesses and the script fixtures, checks the proof and reruns the Python models. It needs the [fork's Linux build dependencies](https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/doc/build-unix.md), a GNU linker, Bash, Ninja, CMake, Lean, Python and the two pinned downloads. It starts no wallet or network node. Run from the repository root.
+The full run builds the interpreter, runs both callback harnesses and the original script fixtures, checks the proof and reruns the Python models. It also runs the reference tests and replays [all 214 stored transactions](vectors/README.md) through the fresh interpreter. It needs the [fork's Linux build dependencies](https://github.com/bitcoin-hashcover/bitcoin/blob/f546324fd461e0794273c7cbe0f2c5e1cf1195ce/doc/build-unix.md), a GNU linker, Bash, Ninja, CMake, Lean, Python and the two pinned downloads. It starts no wallet or network node. Run from the repository root.
 
 ```sh
 work="$(mktemp -d)"

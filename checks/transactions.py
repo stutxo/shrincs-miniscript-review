@@ -12,10 +12,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-if sys.argv[2:] == ["--hashcover-test-signer"]:
-    from test_framework.crypto import shrincs
-else:
-    import shrincs
+import shrincs
 import test_framework.script as op
 from test_framework.messages import COutPoint, CTransaction, CTxIn, CTxInWitness, CTxOut
 
@@ -26,8 +23,14 @@ ADD = op.OP_CHECKSHRINCSADD
 F_ONLY = [op.OP_SIZE, 5777, op.OP_LESSTHAN, op.OP_VERIFY]
 L_ONLY = [op.OP_SIZE, 1, 5777, op.OP_WITHIN, op.OP_NOT, op.OP_VERIFY]
 L_LATER = [
-    op.OP_SIZE, 5777, op.OP_GREATERTHANOREQUAL, op.OP_IF,
-    144, op.OP_CHECKSEQUENCEVERIFY, op.OP_DROP, op.OP_ENDIF,
+    op.OP_SIZE,
+    5777,
+    op.OP_GREATERTHANOREQUAL,
+    op.OP_IF,
+    144,
+    op.OP_CHECKSEQUENCEVERIFY,
+    op.OP_DROP,
+    op.OP_ENDIF,
 ]
 
 
@@ -51,7 +54,7 @@ class Fixture:
 
 
 class Case:
-    def __init__(self, scripts, seq=0xfffffffd, selected=0, version=2):
+    def __init__(self, scripts, seq=0xFFFFFFFD, selected=0, version=2):
         tree = [(i, op.CScript(s)) for i, s in enumerate(scripts)]
         leaves, root = op.taproot_tree_helper(tree)
         _, ver, self.script, path, _ = leaves[selected]
@@ -64,8 +67,13 @@ class Case:
 
     def digest(self, hash_type=0):
         return op.TaprootSignatureHash(
-            self.tx, [self.coin], hash_type, scriptpath=True, leaf_script=self.script,
-            key_version=3, codeseparator_pos=0xffffffff,
+            self.tx,
+            [self.coin],
+            hash_type,
+            scriptpath=True,
+            leaf_script=self.script,
+            key_version=3,
+            codeseparator_pos=0xFFFFFFFF,
         )
 
     def trial(self, name, args, valid, expected_size=None):
@@ -86,9 +94,9 @@ def threshold(grouped):
         # hypothetical 32-byte keys in a draft SHRINCS opcode.
         pairs = [(Fixture(f"F{i}"), Fixture(f"L{i}")) for i in range(3)]
         script = []
-        for i, (f, l) in enumerate(pairs):
+        for i, (f, stateless) in enumerate(pairs):
             pair = F_ONLY + [f.key, CHECK, op.OP_IFDUP, op.OP_NOTIF]
-            pair += L_ONLY + [l.key, CHECK, op.OP_ENDIF]
+            pair += L_ONLY + [stateless.key, CHECK, op.OP_ENDIF]
             if i:
                 pair = [op.OP_TOALTSTACK] + pair + [op.OP_FROMALTSTACK, op.OP_ADD]
             script.extend(pair)
@@ -101,18 +109,20 @@ def threshold(grouped):
     case = Case([script])
     assert len(case.script) == (359 if grouped else 152)
     choices = []
-    for f, l in pairs:
-        sf, sl = f.sign(case, "F"), l.sign(case, "L")
-        choices.append({"F": [sf], "L": [sl, b""], "-": [b"", b""]} if grouped
-                       else {"F": [sf], "L": [sl], "-": [b""]})
+    for f, stateless in pairs:
+        sf, sl = f.sign(case, "F"), stateless.sign(case, "L")
+        choices.append(
+            {"F": [sf], "L": [sl, b""], "-": [b"", b""]}
+            if grouped
+            else {"F": [sf], "L": [sl], "-": [b""]}
+        )
     rows = []
     for plan in itertools.product("-FL", repeat=3):
         args = [item for i in (2, 1, 0) for item in choices[i][plan[i]]]
         valid = plan.count("-") == 1
         expected = None
         if valid:
-            expected = (1469 + 5230 * plan.count("L") if grouped
-                        else 1259 + 5229 * plan.count("L"))
+            expected = 1469 + 5230 * plan.count("L") if grouped else 1259 + 5229 * plan.count("L")
         rows.append(case.trial(name + "/" + "".join(plan), args, valid, expected))
     return rows
 
@@ -121,12 +131,12 @@ def modes():
     key = Fixture("modes")
     case = Case([[key.key, CHECK]])
     f = key.sign(case, "F")
-    l = key.sign(case, "L")
+    stateless = key.sign(case, "L")
     rows = [
         case.trial("pk/F", [f], True, 605),
-        case.trial("pk/L", [l], True, 5834),
+        case.trial("pk/L", [stateless], True, 5834),
         case.trial("pk/empty", [b""], False),
-        case.trial("pk/both", [l, f], False),
+        case.trial("pk/both", [stateless, f], False),
     ]
     for i, guard in enumerate([F_ONLY, L_ONLY]):
         key = Fixture(f"guard{i}")
@@ -162,16 +172,16 @@ def delay():
 def leaves():
     a, b = Fixture("tree-A"), Fixture("tree-B")
     scripts = [[a.key, VERIFY] + guard + [b.key, CHECK] for guard in (F_ONLY, L_ONLY)]
-    f, l = Case(scripts), Case(scripts, selected=1)
-    assert f.coin.serialize() == l.coin.serialize()
-    assert f.tx.serialize_without_witness() == l.tx.serialize_without_witness()
-    assert f.digest() != l.digest()
+    f, stateless = Case(scripts), Case(scripts, selected=1)
+    assert f.coin.serialize() == stateless.coin.serialize()
+    assert f.tx.serialize_without_witness() == stateless.tx.serialize_without_witness()
+    assert f.digest() != stateless.digest()
     af, bf = a.sign(f, "F"), b.sign(f, "F")
-    af2, bl = a.sign(l, "F"), b.sign(l, "L")
+    af2, bl = a.sign(stateless, "F"), b.sign(stateless, "L")
     return [
         f.trial("tree/first", [bf, af], True),
-        l.trial("tree/old-A", [bl, af], False),
-        l.trial("tree/new-A", [bl, af2], True),
+        stateless.trial("tree/old-A", [bl, af], False),
+        stateless.trial("tree/new-A", [bl, af2], True),
     ]
 
 
@@ -181,9 +191,9 @@ def cap(shape):
     cap_script = [op.OP_SIZE, 564, op.OP_LESSTHANOREQUAL, op.OP_VERIFY, k.key, CHECK]
     rows = []
     for i in range(5):
-        case = Case([cap_script], seq=1+i)
+        case = Case([cap_script], seq=1 + i)
         sig = k.sign(case, "F" if i < 4 else "exhausted")
-        n = ([548, 564, 580, 580, 5777] if shape == 0 else [564]*4 + [5777])[i]
+        n = ([548, 564, 580, 580, 5777] if shape == 0 else [564] * 4 + [5777])[i]
         assert len(sig) == n
         rows.append(case.trial(f"cap/{shape}/{i}", [sig], n <= 564, n + 63))
     if shape == 1:
@@ -197,10 +207,39 @@ def cap(shape):
 
 def run(group):
     return {
-        "single": modes, "composite": lambda: threshold(False),
-        "pairs": lambda: threshold(True), "delay": delay, "leaves": leaves,
-        "U3": lambda: cap(0), "B2": lambda: cap(1),
+        "single": modes,
+        "composite": lambda: threshold(False),
+        "pairs": lambda: threshold(True),
+        "delay": delay,
+        "leaves": leaves,
+        "U3": lambda: cap(0),
+        "B2": lambda: cap(1),
     }[group]()
+
+
+def choose_signer(use_hashcover):
+    """Select the pinned test module in each worker, including with spawn."""
+    global shrincs
+    if use_hashcover:
+        from test_framework.crypto import shrincs as hashcover
+
+        shrincs = hashcover
+    signer = Path(shrincs.__file__).read_bytes()
+    blob = b"blob " + str(len(signer)).encode() + b"\0" + signer
+    expected = (
+        "9f2a9754d33ee195ee2c9d52cd2b8fb3a553c590"
+        if use_hashcover
+        else "414ed01cf03ab909cc4c3e1e248b890a33d9b04b"
+    )
+    assert hashlib.sha1(blob).hexdigest() == expected
+
+
+def cases(use_hashcover=False):
+    groups = ("single", "composite", "pairs", "delay", "leaves", "U3", "B2")
+    with ProcessPoolExecutor(
+        max_workers=6, initializer=choose_signer, initargs=(use_hashcover,)
+    ) as executor:
+        return [row for group in executor.map(run, groups) for row in group]
 
 
 def main():
@@ -208,17 +247,11 @@ def main():
         raise SystemExit("Run without -O.")
     if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--hashcover-test-signer"]):
         raise SystemExit("Usage: transactions.py CHECK_TX [--hashcover-test-signer]")
-    signer = Path(shrincs.__file__).read_bytes()
-    blob = b"blob " + str(len(signer)).encode() + b"\0" + signer
-    expected_blob = ("9f2a9754d33ee195ee2c9d52cd2b8fb3a553c590" if sys.argv[2:]
-                     else "414ed01cf03ab909cc4c3e1e248b890a33d9b04b")
-    assert hashlib.sha1(blob).hexdigest() == expected_blob
-    groups = ("single", "composite", "pairs", "delay", "leaves", "U3", "B2")
-    with ProcessPoolExecutor(max_workers=6) as executor:
-        rows = [row for group in executor.map(run, groups) for row in group]
+    rows = cases(use_hashcover=bool(sys.argv[2:]))
     payload = "".join(line + "\n" for _, _, _, line in rows)
-    output = subprocess.run([sys.argv[1]], input=payload, text=True,
-                            capture_output=True, check=True).stdout.splitlines()
+    output = subprocess.run(
+        [sys.argv[1]], input=payload, text=True, capture_output=True, check=True
+    ).stdout.splitlines()
     assert len(output) == len(rows)
     for (name, valid, size, _), result in zip(rows, output):
         code, count, reason = result.split(" ", 2)
@@ -234,7 +267,9 @@ def main():
         elif name == "pk/both":
             expected = "Stack size must be exactly one after execution"
         else:
-            expected = "Script evaluated without error but finished with a false/empty top stack element"
+            expected = (
+                "Script evaluated without error but finished with a false/empty top stack element"
+            )
         assert reason == expected, (name, reason)
         print(f"{name:27} {size:5}   {reason}")
     print(f"Matched {len(rows)} cases, {sum(x[1] for x in rows)} accepted.")
