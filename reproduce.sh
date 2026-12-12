@@ -12,7 +12,12 @@ run_python_models() {
     done
 }
 
+run_reference_tests() {
+    (cd "$root" && python3 -B -m unittest discover -s tests)
+}
+
 if [[ $# == 0 || ( $# == 1 && $1 == --models ) ]]; then
+    run_reference_tests
     out="$(mktemp)"
     trap 'rm -f -- "$out"' EXIT
     run_python_models | tee "$out"
@@ -68,3 +73,5 @@ diff -u "$root/results/branches.txt" branches.txt
 } | tee verification.txt
 diff -u "$expected" verification.txt
 echo "Both transcripts match."
+run_reference_tests
+(cd "$root" && python3 -B -m reference.vectors --replay "$run/check_tx")

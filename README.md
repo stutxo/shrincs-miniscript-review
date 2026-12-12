@@ -4,9 +4,22 @@ How should a Bitcoin wallet choose a witness when signing can spend a finite res
 
 **Recommendation** · Keep one 48-byte SHRINCS key per authority when either signing mode grants the same vote. Track the two modes separately during planning. Use a Script guard when a mode has a different spending condition, and independent keys when different people should control recovery.
 
-[Signing behavior](SIGNING.md) · [Proposed Miniscript design](DESIGN.md) · [Size and capacity derivations](ANALYSIS.md) · [Reproduce the results](REPRODUCE.md)
+[Implementation guide](IMPLEMENTATION.md) · [Test vectors](vectors/README.md) · [Design](DESIGN.md) · [Signing](SIGNING.md) · [Analysis](ANALYSIS.md) · [Hashcover review](REVIEW.md) · [Reproduction](REPRODUCE.md)
 
 > **Research only.** The opcode and P2MR rules used here are drafts. The Miniscript extensions are proposed syntax. All signing fixtures are public test data. Do not fund these examples.
+
+## Try the planner
+
+From this repository, run the [2-of-3 example](examples/mixed.json) with Python 3.10 or newer. No dependencies, private keys or node are needed.
+
+```sh
+python3 -m reference examples/mixed.json
+python3 -m unittest discover -s tests
+```
+
+Alice offers one stateful signature (F), Bob offers a stateless signature (L), and Carol has no available slot. The planner returns `FL-` and a **6,488-byte** witness. Change Carol's `remaining` to 1 for a 1,259-byte `F-F` plan. Neither query signs or spends a slot.
+
+The [compiler](reference/script.py) and [planner](reference/planner.py) cover a restricted set of single-leaf expressions. The offline tests check 16 leaf encodings, 214 transaction digests and 53 successful witness templates. [Replay all 214 cases](vectors/README.md#replay-with-the-draft-interpreter) for actual signature and script verification. The [node tests](REVIEW.md#block-acceptance-and-relay) found that nine example spends passed in Hashcover regtest blocks and failed mempool policy.
 
 ## Why planning matters
 
@@ -30,9 +43,10 @@ The table gives serialized P2MR input witnesses in bytes. F uses the shortest si
 |---|---:|---:|---:|
 | Three composite keys in one leaf | 1,259 | 6,488 | 11,717 |
 | Six full keys with mode guards grouped by owner | 1,469 | 6,699 | 11,929 |
+| Six full keys selected by signature length within each owner | 1,436 | 6,665 | 11,894 |
 | Four balanced leaves with hypothetical 32-byte component keys | 1,275 | 6,504 | 11,733 |
 
-The first two rows were exercised with the draft interpreter. The third is a size model requiring independently specified verification schemes. Unbalanced trees can change which design wins. [The layout analysis](ANALYSIS.md#b-what-does-exposing-the-modes-cost) compares expected cost, worst-case cost, transaction rounding and correlated recovery.
+The first three rows were exercised with the draft interpreter and confirmed in [regtest blocks](results/regtest.txt). The node rejected all nine from its mempool. The last row is a size model requiring independently specified verification schemes. Unbalanced trees can change which design wins. [The layout analysis](ANALYSIS.md#b-what-does-exposing-the-modes-cost) compares expected cost, worst-case cost, transaction rounding and correlated recovery.
 
 **Choices across transactions can matter more than a few bytes per key.** In the [two-request example](DESIGN.md#why-cheapest-first-can-fail), spending the two cheapest stateful slots immediately forces a long signature next time. Planning both requests cuts the combined witnesses from 7,763 to 2,550 bytes.
 
@@ -49,7 +63,8 @@ The [full reproduction instructions](REPRODUCE.md) cover the pinned C++ build, r
 | Question | Evidence |
 |---|---|
 | Which signing requests survive witness selection? | [Eight branch and threshold cases](results/branches.txt) and [callback harness](checks/branches.cpp) |
-| Do the full-key scripts execute as predicted? | [84 synthetic cases](results/verification.txt) with 39 expected successes and 45 expected rejections |
+| Do the full-key scripts execute as predicted? | [84 original cases](results/verification.txt) and [130 additional cases](results/recheck.txt) with 53 acceptances and 161 rejections overall |
+| Which inputs can I give my own planner? | [12 portable scenarios](vectors/plans.json) with expected results, including stale signatures and fee limits |
 | How many repeated quorums are feasible? | [Lean proof](checks/Capacity.lean) for fixed eligibility and [exhaustive checks](checks/planning.py) |
 | What if different inputs permit different signers or modes? | [Flow model and enumeration](checks/batch.py) with [proof and limitations](ANALYSIS.md#a-how-many-fresh-requests-can-finish) |
 | What does a competing key layout cost? | [Tree search](checks/layout.py) and [original hand translations](docs/first-pass.md) |

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "two-modes-one-vote",
+    "context_from": "composite/FF-",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 548, "remaining": 4},
+      {"key": "A", "mode": "L", "length": 5777, "remaining": 200}
+    ],
+    "expect": {"status": "unavailable", "reason": "insufficient_eligible_votes", "uses": {}, "fresh_requests": []}
+  },
+  {
+    "id": "count-only-selected-votes",
+    "context_from": "composite/FF-",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 564, "remaining": 4},
+      {"key": "B", "mode": "F", "length": 548, "remaining": 1},
+      {"key": "C", "mode": "F", "length": 548, "remaining": 1}
+    ],
+    "expect": {"status": "planned", "votes": "-FF", "uses": {"B.F": 1, "C.F": 1}, "witness_bytes": 1259}
+  },
+  {
+    "id": "exact-cache-hit",
+    "context_from": "composite/FL-",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 548, "cached_for": "1d56073bc85c7c04815dbbec8c0ebe012fae77f92b0f7d8081f35a69443621c2"},
+      {"key": "B", "mode": "L", "length": 5777, "remaining": 1}
+    ],
+    "expect": {"status": "planned", "votes": "FL-", "uses": {"B.L": 1}, "validation_cost": 825, "witness_bytes": 6488, "encoding_range": [1259,11717]}
+  },
+  {
+    "id": "fee-ceiling",
+    "context_from": "composite/FL-",
+    "max_witness_bytes": 6487,
+    "offers": [
+      {"key": "A", "mode": "F", "length": 548, "remaining": 1},
+      {"key": "B", "mode": "L", "length": 5777, "remaining": 1}
+    ],
+    "expect": {"status": "unavailable", "reason": "witness_limit", "minimum_offered_bytes": 6488, "fresh_requests": []}
+  },
+  {
+    "id": "exhaustion-does-not-authorize-fallback",
+    "context_from": "pk/F",
+    "offers": [{"key": "A", "mode": "F", "length": 548, "remaining": 0}],
+    "expect": {"status": "unavailable", "uses": {}, "encoding_range": [605,5834]}
+  },
+  {
+    "id": "fallback-already-authorized",
+    "context_from": "pk/L",
+    "offers": [{"key": "A", "mode": "L", "length": 5777, "remaining": 1}],
+    "expect": {"status": "planned", "votes": "L", "uses": {"A.L": 1}, "witness_bytes": 5834}
+  },
+  {
+    "id": "same-owner-distinct-material",
+    "context_from": "selected/FL-",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 548, "remaining": 1},
+      {"key": "RA", "mode": "L", "length": 5777, "remaining": 2},
+      {"key": "RB", "mode": "L", "length": 5777, "remaining": 1}
+    ],
+    "expect": {"status": "planned", "arguments": [null,"RB.L","A.F"], "uses": {"A.F": 1,"RB.L": 1}, "witness_bytes": 6665}
+  },
+  {
+    "id": "paired-empty-items",
+    "context_from": "pairs/FL-",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 548, "remaining": 1},
+      {"key": "RB", "mode": "L", "length": 5777, "remaining": 1}
+    ],
+    "expect": {"status": "planned", "arguments": [null,null,"RB.L",null,"A.F"], "witness_bytes": 6699, "encoding_range": [1469,11929]}
+  },
+  {
+    "id": "no-reuse-across-leaves",
+    "context_from": "tree/new-A",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 548, "cached_for": "68c48edaeadfb2cd00f2b90daf65411ddfef6467d03f3122d17cfedc53a6e639"},
+      {"key": "B", "mode": "L", "length": 5777, "remaining": 1}
+    ],
+    "expect": {"status": "unavailable", "uses": {}, "fresh_requests": []}
+  },
+  {
+    "id": "inline-fallback-same-message",
+    "context_from": "delay/144-L",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 564, "cached_for": "2c199c8cdfbbcedf1e8b809ae188c54e3df6d21a37afb99bc9ff6a9fcc86346b"},
+      {"key": "B", "mode": "L", "length": 5777, "remaining": 1}
+    ],
+    "expect": {"status": "planned", "votes": "FL", "uses": {"B.L": 1}, "relative_lock": {"blocks": 144}, "witness_bytes": 6463}
+  },
+  {
+    "id": "inline-fallback-changed-sequence",
+    "context_from": "delay/144-L",
+    "offers": [
+      {"key": "A", "mode": "F", "length": 548, "cached_for": "ccf00c4a258fcf86bd5906e19cc47729c4a18f9eab614b9ebae4e198b999ce89"},
+      {"key": "B", "mode": "L", "length": 5777, "remaining": 1}
+    ],
+    "expect": {"status": "unavailable", "uses": {}}
+  },
+  {
+    "id": "hash-type-counts-toward-cap",
+    "context_from": "cap/B2/explicit",
+    "offers": [{"key": "A", "mode": "F", "length": 565, "remaining": 4}],
+    "expect": {"status": "unavailable", "encoding_range": [612,612], "uses": {}}
+  }
+]
