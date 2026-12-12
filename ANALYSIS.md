@@ -4,6 +4,8 @@
 
 ## A. How many fresh requests can finish?
 
+For an explicit maximum over all round counts, see the [sorted capacity formula](COMPARISON.md#how-many-new-messages-can-finish) and [reference calculator](reference/capacity.py). The derivation below gives the feasibility condition it uses.
+
 An owner can supply at most one vote per request. Only fresh signatures count here. Resolve any cached signatures and already fixed choices first. For owner i let `f_i` and `l_i` be conservative available F and L counts. We assume independent pools, one pair of pools per owner. No resource is replenished during this planning horizon.
 
 ### Identical requests

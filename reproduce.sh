@@ -75,3 +75,5 @@ diff -u "$expected" verification.txt
 echo "Both transcripts match."
 run_reference_tests
 (cd "$root" && python3 -B -m reference.vectors --replay "$run/check_tx")
+(cd "$root" && python3 -B -m checks.fresh_spends "$run") | tee fresh-spends.txt
+diff -u "$root/results/fresh-spends.txt" fresh-spends.txt
