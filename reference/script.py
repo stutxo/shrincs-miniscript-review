@@ -75,6 +75,11 @@ class Slot:
     paired: bool = False  # or_d consumes an extra empty item on L and dissatisfaction
 
 
+def tapleaf_hash(script: bytes) -> str:
+    tag = sha256(b"TapLeaf").digest()
+    return sha256(tag + tag + b"\xc0" + compact(len(script)) + script).hexdigest()
+
+
 @dataclass(frozen=True)
 class Leaf:
     script: bytes
@@ -84,8 +89,7 @@ class Leaf:
 
     @property
     def leaf_hash(self):
-        tag = sha256(b"TapLeaf").digest()
-        return sha256(tag + tag + b"\xc0" + compact(len(self.script)) + self.script).hexdigest()
+        return tapleaf_hash(self.script)
 
 
 def compile_policy(expression: str, keys: dict) -> Leaf:

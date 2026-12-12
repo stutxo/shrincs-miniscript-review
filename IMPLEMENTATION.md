@@ -144,6 +144,44 @@ result = analyze(example["expression"], keys, remaining)
 assert (result["max_fresh"], result["only_f"], result["only_l"]) == (4, 2, 1)
 ```
 
+## Analyze a nested policy
+
+Use [the nested calculator](reference/composition.py) for read-once trees of `and_b`, `or_b` and `thresh` over the one-item terminals. It takes `a:` on every later child. It returns a separate policy object because a flat list of signers would lose the grouping. Each satisfaction of the inner AND supplies one vote to the outer threshold.
+
+```python
+from reference.capacity import Budget
+from reference.composition import analyze_tree, compile_tree, completions
+
+keys = {k: {"hex": f"{i:096x}", "owner": k} for i, k in enumerate("ABCD", 1)}
+expr = "thresh(2,pk(shr(A)),a:pk(shr(B)),a:and_b(pk(shr(C)),a:pk(shr(D))))"
+tree = compile_tree(expr, keys)
+one = Budget(((548, 1),))
+two = Budget(((548, 1), (564, 1)))
+budgets = {pub: one if k in "AB" else two for k, pub in tree.public.items()}
+report = analyze_tree(tree, budgets, horizon=2)
+assert report.max_fresh == 2
+assert report.costs[1].byte_schedule == ("FF--",)
+assert report.costs[2].byte_schedule == ("F-FF", "-FFF")
+assert report.costs[2].witness_bytes == 3770
+
+# A different snapshot with both modes authorized.
+mixed = {pub: Budget(((548, 1),), 1) for pub in tree.public.values()}
+report = analyze_tree(tree, mixed, horizon=3)
+assert (report.max_fresh, report.only_f, report.only_l) == (3, 1, 1)
+assert [row.min_long for row in report.costs] == [0, 0, 1, 4]
+assert [row.witness_bytes for row in report.costs] == [0, 1319, 8417, 25973]
+offers = [
+    dict(key=k, mode=m, length=n, remaining=1)
+    for k in keys for m, n in [("F", 548), ("L", 5777)]
+]
+assert completions(tree, offers, "00" * 32) == 20
+assert completions(tree, offers, "00" * 32, require=["A.F"]) == 6
+```
+
+`costs[r]` describes r distinct fresh messages under [fixed conditions](COMPOSITION.md#when-the-capacity-rule-works). The table stops at the smaller of the horizon and capacity. Use `horizon=0` to skip cost optimization. Each row optimizes total witness bytes and separately reports the fewest L uses. The schedule realizes the byte minimum. Its first word can change with r. Words are in terminal order. Map each mode to that terminal's actual public key before debiting a pool.
+
+`completions` answers a single-message question with the same offer format as `plan`. It counts canonical patterns containing every required label. A requirement filters patterns without authenticating a response. Supply verified cache entries for any responses already issued and account for their debits before quoting again. Neither query signs or reserves. The nested prototype shares the terminal encoder with the flat planner and has its own parser. The JSON planner and `preview` still accept only their original grammar.
+
 ## Test issuance separately
 
 The [synthetic builder](reference/spend.py) computes the digest and calls the same planner used by the JSON example. `preview` takes explicitly permitted key and mode pairs and returns a report plus an immutable order, or no order on failure. Passing that order to `complete` simulates explicit approval inside a trusted test process. The order is not an authenticated wallet message. The experiment assembles witness arguments in reverse execution order and checks the input size against the plan. See [the test harness](checks/fresh_spends.py) and [run instructions](REPRODUCE.md#fresh-spends-and-signer-simulation).

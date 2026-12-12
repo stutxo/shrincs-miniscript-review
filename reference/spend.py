@@ -5,9 +5,10 @@ Only public test fixtures are supported. No external transactions or broadcast.
 
 from dataclasses import dataclass
 from hashlib import sha256
+from typing import Protocol
 
 from .planner import plan, uint
-from .script import Leaf, compact, compile_policy
+from .script import compact, compile_policy
 from .simulator import Quote, StaleQuote
 
 
@@ -23,11 +24,19 @@ def witness(items):
     return compact(len(items)) + b"".join(map(item, items))
 
 
+class ScriptLeaf(Protocol):
+    @property
+    def script(self) -> bytes: ...
+
+    @property
+    def leaf_hash(self) -> str: ...
+
+
 @dataclass(frozen=True)
 class Spend:
     """Fixed test format. Version 2, input index 0, one change output, no annex."""
 
-    leaf: Leaf
+    leaf: ScriptLeaf
     outpoint: bytes
     prevout: bytes
     sequence: int

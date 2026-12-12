@@ -80,3 +80,5 @@ run_reference_tests
 diff -u "$root/results/fresh-spends.txt" fresh-spends.txt
 (cd "$root" && python3 -B -m checks.path_spends "$run") | tee path-spends.txt
 diff -u "$root/results/path-spends.txt" path-spends.txt
+(cd "$root" && python3 -B -m checks.nested "$run") | tee nested.txt
+diff -u "$root/results/nested.txt" nested.txt

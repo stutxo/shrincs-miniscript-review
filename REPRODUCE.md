@@ -13,6 +13,7 @@ python3 -B -m unittest discover -s tests
 python3 -B -m checks.fresh_spends
 python3 -B -m checks.paths
 python3 -B -m checks.path_spends
+python3 -B -m checks.nested
 python3 -B -m reference.vectors
 python3 -B checks/check.py
 python3 -B checks/planning.py
@@ -54,6 +55,20 @@ python3 -B -m checks.path_spends "$run"
 The [runner](checks/path_spends.py) builds each tree with fresh disposable test keys. It constructs every supported pair and mode combination on every included leaf. Within a tree, all alternatives use one spent output, one unsigned transaction and one ledger. Repeated requests for the exact key, mode and digest return the same signature. The runner checks actual serialized overhead, retries and pool counts. It also submits a deliberately stale co-signer signature after changing the pair leaf.
 
 The full reproduction compares the [recorded results](results/path-spends.txt) automatically. The 88 accepted witnesses count six trees with 12 alternatives each and one Alice-first tree with 16, including four Bob-and-Carol patterns on both leaves. The 32-byte designs are size models only.
+
+## Nested policies
+
+Run `python3 -B -m checks.nested` for the [nested examples](COMPOSITION.md) with placeholders. The [tests](tests/test_composition.py) compare the capacity, independent cost minima and actual byte schedules with a chronological search over 6,561 budget states for the main example and 256 for each of three other policy trees. They also enumerate every subset of the eight mode offers as available and as required on each tree.
+
+For real test signatures, pass the completed build directory. This is also the final step of `./reproduce.sh --full`.
+
+```sh
+python3 -B -m checks.nested "$run"
+```
+
+The [runner](checks/nested.py) checks all 81 assignments of ε, F and L for each four-terminal layout and all nine for a two-terminal OR. It signs once per offered key and mode on each test digest, then reuses the responses to measure the truth table. The interpreter checks the exact outcome and witness size. The [recorded results](results/nested.txt) give the range of canonical witness sizes and the largest accepted size in the test set.
+
+A separate experiment issues only the selected signatures on distinct messages with fresh keys for each scenario. It checks six spends per layout across the one-, two- and three-message schedules, reporting the remaining fresh capacity after each spend.
 
 ## Interpreter and callback checks
 
