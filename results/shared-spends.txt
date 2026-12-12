@@ -1,0 +1,13 @@
+layout      peak limit  starts   witness bytes          total   requests in time order
+composite         6488       6   [6488, 6488, 6488]     19464   A.F+B.L A.L+C.F B.F+C.L
+selectors         6665       6   [6665, 6665, 6665]     19995   A.F+RB.L RA.L+C.F B.F+RC.L
+parity-sum           -      12   [1345, 11807, 6578]    19730   A.F+B.F RB.L+RC.L RA.L+C.F
+parity-peak       6578       6   [6578, 6578, 6578]     19734   A.F+RB.L B.F+RC.L RA.L+C.F
+all-246           6577       6   [6545, 6577, 6577]     19699   RA.L+B.F RB.L+C.F A.F+RC.L
+one-248           6545       3   [6545, 6545, 6545]     19635   B.F+RC.L A.F+RB.L RA.L+C.F
+one-307           6513       3   [6513, 6513, 6513]     19539   B.F+RC.L A.F+RB.L RA.L+C.F
+both-248          6576       6   [6576, 6576, 6576]     19728   RA.L+B.F A.F+RC.L RB.L+C.F
+both-280          6545       6   [6545, 6545, 6545]     19635   B.F+RC.L A.F+RB.L RA.L+C.F
+cap-greedy           -       -   [1244]                  1244   C.F+A.F
+cap-joint            -       -   [1250, 1260]            2510   B.F+A.F C.F+A.F
+Hashcover verified 30 fresh spends. Retries consumed no additional slots.

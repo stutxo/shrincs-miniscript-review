@@ -28,6 +28,10 @@ Suppose a wallet needs two votes from Alice, Bob and a joint Carol-and-Dave vote
 
 With both modes available, one composite key per signer and separate primary and recovery keys selected inside the same leaf give 20 canonical patterns each. The selectors add 230 bytes per witness in this example. [Hashcover accepts 36 patterns per layout](results/nested.txt). The extra 16 contain a signature that the wallet can omit.
 
+## [What if several leaves share a signing budget?](SHARED.md)
+
+With one F and one L per signer, a 2-of-3 wallet can make three fresh spends if the tree allows the right pairs. In the [four-leaf experiment](results/shared-spends.txt), increasing total witness size by **four bytes** cuts the largest spend from 11,807 to 6,578 bytes. The [batch planner](IMPLEMENTATION.md#plan-several-fresh-messages) tracks shared counters, per-request limits and overlapping wallet allowances. It reports which first choices keep the whole batch feasible.
+
 ## Try the planner
 
 From this repository, run the [2-of-3 example](examples/mixed.json) with Python 3.10 or newer. No dependencies, private keys or node are needed.
@@ -37,6 +41,7 @@ python3 -m reference examples/mixed.json
 python3 -m checks.fresh_spends
 python3 -m checks.paths
 python3 -m checks.nested
+python3 -m checks.shared_spends
 python3 -m unittest discover -s tests
 ```
 
@@ -91,6 +96,7 @@ The [full reproduction instructions](REPRODUCE.md) cover the pinned C++ build, r
 | Which inputs can I give my own planner? | [12 portable scenarios](vectors/plans.json) with expected results, including stale signatures and fee limits |
 | How many repeated quorums are feasible? | [Lean proof](checks/Capacity.lean) for fixed eligibility and [exhaustive checks](checks/planning.py) |
 | What changes when a vote needs multiple signatures? | [Recursive rules](COMPOSITION.md), [7,329 budget comparisons](tests/test_composition.py) and [nested witness checks](checks/nested.py) |
+| Which layouts keep a whole batch within budget? | [Tradeoff table](results/shared.txt), [8,640 schedule comparisons](tests/test_shared.py) and [30 fresh spends](results/shared-spends.txt) |
 | What if different inputs permit different signers or modes? | [Flow model and enumeration](checks/batch.py) with [proof and limitations](ANALYSIS.md#a-how-many-fresh-requests-can-finish) |
 | What does a competing key layout cost? | [Tree search](checks/layout.py) and [original hand translations](docs/first-pass.md) |
 
